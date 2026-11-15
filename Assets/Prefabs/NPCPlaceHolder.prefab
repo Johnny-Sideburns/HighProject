@@ -103,4 +103,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5713f4ccc2dafa640a3a2d40400e1680, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPCBaker
-  _speed: 1
+  _speed: 10
+  _timer: 20
