@@ -1,6 +1,5 @@
 using Unity.Burst;
 using Unity.Entities;
-using Unity.Mathematics;
 partial struct NPCAISystem : ISystem
 {
     [BurstCompile]
@@ -13,9 +12,9 @@ partial struct NPCAISystem : ISystem
     public void OnUpdate(ref SystemState state)
     {
         float deltaTime = SystemAPI.Time.DeltaTime;
-        state.Dependency = new NPCFSMJob{
+        new NPCFSMJob{
             _dt = deltaTime,
-        }.ScheduleParallel(state.Dependency);
+        }.ScheduleParallel();
     }
 
     [BurstCompile]

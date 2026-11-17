@@ -6,7 +6,7 @@ using Unity.Transforms;
 [BurstCompile]
 public partial struct NPCFSMJob : IJobEntity
 {
-    public float _dt;    
+    public float _dt;
     
     [BurstCompile]
     public void Execute(ref LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, ref NPCRandom npcRandom)
