@@ -1,0 +1,117 @@
+using Unity.Entities;
+using Unity.Transforms;
+using Unity.Burst;
+using Unity.Collections;
+
+public partial struct ZombieFSMJob : IJobEntity
+{
+    [ReadOnly]
+    public ComponentLookup<LocalToWorld> _transformLookup;
+    //[ReadOnly]
+    //public ComponentLookup<NPC> _npcLookup;
+    public EntityCommandBuffer.ParallelWriter _ecb;
+
+    public float _dt;
+    
+    [BurstCompile]
+    public void Execute(in LocalTransform transform, ref ZombieFSM zombieFsm, ref NPC npc, ref NPCRandom zombieRandom, ref Zombie zombie)
+    {
+        EZombieState state = zombieFsm.state;
+        EZombieState nextState;
+        switch (state)
+        {
+            case EZombieState.Hunt:
+                if (!zombieFsm.initiated)
+                {
+                    ZombieHuntState.EnterState(ref npc);
+                    zombieFsm.initiated = true;
+                    break;
+                }
+
+                nextState = ZombieHuntState.GetNextState(in npc, in transform, in zombie);
+                if (nextState == state)
+                {
+                    ZombieHuntState.UpdateState(ref npc, ref zombie, in transform, _transformLookup);
+                    break;
+                }
+                ZombieHuntState.ExitState(ref npc, ref zombie);
+                zombieFsm.state = nextState;
+                zombieFsm.initiated = false;
+                break;
+            
+            case EZombieState.Roam:
+                if (!zombieFsm.initiated)
+                {
+                    ZombieRoamState.EnterState(ref npc, in transform, ref zombieRandom);
+                    zombieFsm.initiated = true;
+                    break;
+                }
+                
+                nextState = ZombieRoamState.GetNextState(in npc, in transform, in zombie);
+                if (nextState == state) 
+                {
+                    ZombieRoamState.UpdateState();
+                    break;
+                }
+                ZombieRoamState.ExitState(ref npc);
+                zombieFsm.state = nextState;
+                zombieFsm.initiated = false;
+                break;
+
+            case EZombieState.Idle:
+                if (!zombieFsm.initiated)
+                {
+                    ZombieIdleState.EnterState(ref npc, ref zombieRandom);
+                    zombieFsm.initiated = true;
+                    break;
+                }
+
+                nextState = ZombieIdleState.GetNextState(in npc, in zombie);
+                if (nextState == state) 
+                {
+                    ZombieIdleState.UpdateState(ref npc, _dt);
+                    break;
+                }
+                ZombieIdleState.ExitState(ref npc);
+                zombieFsm.state = nextState;
+                zombieFsm.initiated = false;
+                break;
+            
+            case EZombieState.Bite:
+                if (!zombieFsm.initiated)
+                {
+                    ZombieBiteState.EnterState(ref npc, ref zombieRandom, in zombie);
+                    zombieFsm.initiated = true;
+                    break;
+                }
+
+                nextState = ZombieBiteState.GetNextState(in npc, in zombie);
+                if (nextState == state) 
+                {
+                    ZombieBiteState.UpdateState(ref npc, ref zombie, _dt, _ecb);
+                    break;
+                }
+                ZombieBiteState.ExitState(ref npc);
+                zombieFsm.state = nextState;
+                zombieFsm.initiated = false;
+                break;
+                
+            default:
+                break;
+        }
+    }
+}
+
+public enum EZombieState : byte
+{
+    Roam = 0,
+    Idle = 1,
+    Hunt = 2,
+    Bite = 3
+}
+
+public struct ZombieFSM : IComponentData
+{
+    public EZombieState state;
+    public bool initiated;
+}
