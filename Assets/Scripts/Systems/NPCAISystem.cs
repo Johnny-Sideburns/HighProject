@@ -1,5 +1,6 @@
 using Unity.Burst;
 using Unity.Entities;
+
 partial struct NPCAISystem : ISystem
 {
     [BurstCompile]

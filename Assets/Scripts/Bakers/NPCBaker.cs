@@ -2,6 +2,7 @@ using Unity.Entities;
 using UnityEngine;
 using Unity.Mathematics;
 using Unity.Burst;
+using Unity.Rendering;
 
 [BurstCompile]
 public class NPCBaker : MonoBehaviour
@@ -12,11 +13,16 @@ public class NPCBaker : MonoBehaviour
     {
         public override void Bake(NPCBaker authoring)
         {
+            Color _color = authoring.GetComponent<Renderer>().sharedMaterial.color;
+
             var entity = GetEntity(TransformUsageFlags.Dynamic);
             AddComponent(entity, new NPC
             {
                 speed = authoring._speed,
-                timer = authoring._timer
+                timer = authoring._timer,
+                hasTarget = false,
+                isRunning = false,
+                hold = false
             });
             AddComponent(entity, new NPCFSM
             {
@@ -24,6 +30,10 @@ public class NPCBaker : MonoBehaviour
                 initiated = false
             });
             AddComponent(entity, new NPCRandom());
+            AddComponent(entity, new BaseColor
+            {
+                color = new float4(_color.r, _color.g, _color.b, _color.a) 
+            });
         }
     }
 }
@@ -32,6 +42,14 @@ public struct NPC : IComponentData
 {
     public float speed;
     public float timer;
-    public float3 target;
+    public bool hasTarget;
+    public float3 targetPosition;
+    public bool isRunning;
+    public bool hold;
 }
 
+[MaterialProperty("_BaseColor")]
+public struct BaseColor : IComponentData
+{
+    public float4 color;
+}

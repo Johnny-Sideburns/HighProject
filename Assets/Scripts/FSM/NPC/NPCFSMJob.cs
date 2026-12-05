@@ -1,7 +1,7 @@
 using Unity.Entities;
 using Unity.Burst;
-using Unity.Mathematics;
 using Unity.Transforms;
+using Unity.Physics;
 
 [BurstCompile]
 public partial struct NPCFSMJob : IJobEntity
@@ -9,7 +9,7 @@ public partial struct NPCFSMJob : IJobEntity
     public float _dt;
     
     [BurstCompile]
-    public void Execute(ref LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, ref NPCRandom npcRandom)
+    public void Execute(ref LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, ref NPCRandom npcRandom, ref PhysicsCollider collider)
     {
         ENPCState state = npcFsm.state;
         ENPCState nextState;
@@ -22,7 +22,6 @@ public partial struct NPCFSMJob : IJobEntity
                     npcFsm.initiated = true;
                     break;
                 }
-                
                 nextState = NPCIdleState.GetNextState(ref npc);
                 if (nextState == state) 
                 {
