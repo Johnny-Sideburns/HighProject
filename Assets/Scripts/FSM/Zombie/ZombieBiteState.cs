@@ -15,16 +15,16 @@ public static class ZombieBiteState
     }
 
     //[BurstCompile]
-    public static void EnterState(ref NPC npc, ref NPCRandom npcRandom, in Zombie zombie)
+    public static void EnterState(ref NPCRandom npcRandom, in Zombie zombie, ComponentLookup<NPC> componentLookup)
     {
         Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
         npcRandom.random = random.NextUInt();
-        npc.timer = random.NextFloat(0,3);
-        //if (componentLookup.TryGetComponent(zombie.target, out var targetNPC))
+        //npc.timer = random.NextFloat(0,3);
+        if (componentLookup.TryGetComponent(zombie.target, out var targetNPC))
         {
-        //    targetNPC.hold = true;
+            targetNPC.hold = true;
         }
-        npc.hold = true;
+        //npc.hold = true;
     }
 
     //[BurstCompile]
