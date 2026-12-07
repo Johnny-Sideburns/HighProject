@@ -30,12 +30,8 @@ public partial struct InfectionJob : IJobEntity
                 target = Entity.Null,
                 biteCoolDown = 5f
             });
-            baseColor.color = new float4(0f,1f,0f,1f);
-            //TODO: this needs to be fixed, make unique is going to create TONS of new collider categories
-            //collider.MakeUnique(entity, _ecb, sortKey);
+            baseColor.color = new float4(0f,1f,0f,1f);    
             collider.Value = _zombieCollider;
-            /*
-            */
         }
     }
 }

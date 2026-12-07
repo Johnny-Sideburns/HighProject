@@ -1,7 +1,10 @@
 using Unity.Entities;
 using Unity.Transforms;
 using Unity.Mathematics;
+using Unity.Burst;
 
+[BurstCompile]
+[WithNone(typeof(Grappled))]
 public partial struct MovementJob : IJobEntity
 {
     public float _dt;

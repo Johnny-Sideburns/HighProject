@@ -15,16 +15,19 @@ public static class ZombieBiteState
     }
 
     //[BurstCompile]
-    public static void EnterState(ref NPCRandom npcRandom, in Zombie zombie, ComponentLookup<NPC> componentLookup)
+    public static void EnterState(ref NPC npc, ref NPCRandom npcRandom, in Zombie zombie, EntityCommandBuffer.ParallelWriter _ecb)
     {
         Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
         npcRandom.random = random.NextUInt();
-        //npc.timer = random.NextFloat(0,3);
-        if (componentLookup.TryGetComponent(zombie.target, out var targetNPC))
+        float r = random.NextFloat(0,3);
+        npc.timer = r;
+        if (zombie.target != Entity.Null)
         {
-            targetNPC.hold = true;
+            _ecb.AddComponent(zombie.target.Index, zombie.target, new Grappled{
+                timer = r
+                });
         }
-        //npc.hold = true;
+        npc.hold = true;
     }
 
     //[BurstCompile]

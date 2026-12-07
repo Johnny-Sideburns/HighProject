@@ -61,7 +61,8 @@ public partial struct NPCFSMJob : IJobEntity
 public enum ENPCState : byte
 {
     Idle = 0,
-    Walk = 1
+    Walk = 1,
+    Grappled = 2
 }
 
 public struct NPCFSM : IComponentData

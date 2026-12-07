@@ -7,8 +7,6 @@ public partial struct ZombieFSMJob : IJobEntity
 {
     [ReadOnly]
     public ComponentLookup<LocalToWorld> _transformLookup;
-    //[ReadOnly]
-    //public ComponentLookup<NPC> _npcLookup;
     public EntityCommandBuffer.ParallelWriter _ecb;
 
     public float _dt;
@@ -80,7 +78,7 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Bite:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieBiteState.EnterState(ref npc, ref zombieRandom, in zombie);
+                    ZombieBiteState.EnterState(ref npc, ref zombieRandom, in zombie, _ecb);
                     zombieFsm.initiated = true;
                     break;
                 }

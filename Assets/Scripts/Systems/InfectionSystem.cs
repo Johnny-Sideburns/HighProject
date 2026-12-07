@@ -16,6 +16,7 @@ partial struct InfectionSystem : ISystem
         var zombieCollider = SystemAPI.GetSingleton<NPCSpawner>().ZombieCollider;
 
         float deltaTime = SystemAPI.Time.DeltaTime;
+
         new InfectionJob{
             _ecb = ecbParallel,
             _dt = deltaTime,

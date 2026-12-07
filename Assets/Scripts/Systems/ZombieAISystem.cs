@@ -26,7 +26,7 @@ partial struct ZombieAISystem : ISystem
     {
         //var physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>();
         var transformLookup = SystemAPI.GetComponentLookup<LocalToWorld>(true);
-        //var npcLookup = SystemAPI.GetComponentLookup<NPC>(true);
+        var npcLookup = SystemAPI.GetComponentLookup<NPC>(false);
         var ecbParallel = SystemAPI.GetSingleton <BeginSimulationEntityCommandBufferSystem .Singleton>().CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
         float deltaTime = SystemAPI.Time.DeltaTime;
         
@@ -42,7 +42,7 @@ partial struct ZombieAISystem : ISystem
             _transformLookup = transformLookup,
             _ecb = ecbParallel,
             _dt = deltaTime
-        }.ScheduleParallel();
+        }.Schedule();
         
         //state.Dependency = fsmHandle;
     }
