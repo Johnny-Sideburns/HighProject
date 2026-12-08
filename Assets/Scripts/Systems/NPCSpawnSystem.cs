@@ -1,30 +1,51 @@
-using UnityEngine;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics.Systems;
 using Unity.Transforms;
 
+[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
+[UpdateInGroup(typeof(BeforePhysicsSystemGroup))]
 partial struct NPCSpawnSystem : ISystem
 {
     private Unity.Mathematics.Random _random;
+    private Entity _spawnFlag;
     [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
         _random = new Unity.Mathematics.Random(1234);
-        state.RequireForUpdate<NPCSpawner>();
+        _spawnFlag = state.EntityManager.CreateEntity();
+        state.EntityManager.AddComponent<SpawnFlag>(_spawnFlag);
+        state.RequireForUpdate<SpawnFlag>();
     }
 
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        var npcSpawner = SystemAPI.GetSingletonRW<NPCSpawner>();
-        for (int n = 0; n < npcSpawner.ValueRO.npcCount; n++)
+        var npcSpawner = SystemAPI.GetSingleton<NPCSpawner>();
+        for (int n = 0; n < npcSpawner.npcCount; n++)
         {
             float randomX = _random.NextFloat(-50f, 50f);
             float randomZ = _random.NextFloat(-50f, 50f);
-            Entity npc = state.EntityManager.Instantiate(npcSpawner.ValueRO.npcPrefab);
+            Entity npc = state.EntityManager.Instantiate(npcSpawner.npcPrefab);
             state.EntityManager.SetComponentData(npc, LocalTransform.FromPosition(new float3(randomX, 1f, randomZ)));
+            state.EntityManager.SetComponentData(npc, new NPCRandom
+            {
+               random = _random.NextUInt()
+            });
+            if (n >= npcSpawner.infectedCount) continue;
+            state.EntityManager.AddComponentData(npc, new Infection
+            {
+                infection = 15f
+            });
         }
+        state.EntityManager.DestroyEntity(_spawnFlag);
     }
+}
 
+public struct SpawnFlag : IComponentData {}
+
+public struct NPCRandom : IComponentData
+{
+    public uint random;
 }
