@@ -14,6 +14,7 @@ public partial struct InfectionJob : IJobEntity
     [BurstCompile]
     public void Execute([ChunkIndexInQuery] int sortKey, Entity entity, ref Infection infection, ref BaseColor baseColor, ref PhysicsCollider collider)
     {
+        if (!infection.isInfected) return;
         infection.infection += _dt;
         if (infection.infection >= 20)
         {
@@ -39,6 +40,7 @@ public partial struct InfectionJob : IJobEntity
 public struct Infection : IComponentData
 {
     public float infection;
+    public bool isInfected;
 }
 
 public struct Zombie : IComponentData

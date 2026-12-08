@@ -6,7 +6,6 @@ using Unity.Entities;
 [BurstCompile]
 public static class ZombieBiteState
 {
-    //[BurstCompile]
     public static EZombieState GetNextState(in NPC npc, in Zombie zombie)
     {
         if (npc.timer <= 0) return EZombieState.Roam;
@@ -14,7 +13,6 @@ public static class ZombieBiteState
         return EZombieState.Bite;
     }
 
-    //[BurstCompile]
     public static void EnterState(ref NPC npc, ref NPCRandom npcRandom, in Zombie zombie, EntityCommandBuffer.ParallelWriter _ecb)
     {
         Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
@@ -30,20 +28,25 @@ public static class ZombieBiteState
         npc.hold = true;
     }
 
-    //[BurstCompile]
-    public static void UpdateState(ref NPC npc, ref Zombie zombie, float dt, EntityCommandBuffer.ParallelWriter _ecb)
+    public static void UpdateState(ref NPC npc, ref Zombie zombie, float dt, ComponentLookup<Infection> infectionLookup)
     {
         npc.timer += dt;
         if (npc.timer >= zombie.biteCoolDown && zombie.target != Entity.Null)
-        {
-            _ecb.AddComponent(zombie.target.Index, zombie.target, new Infection{infection = 18});
-            npc.timer = -1;
-            zombie.target = Entity.Null;
+        {    
+            if (infectionLookup.TryGetRefRW(zombie.target, out var targetInfection))
+                {
+                    targetInfection.ValueRW.isInfected = true;
+                    targetInfection.ValueRW.infection += 8;
+                    npc.timer = -1;
+                }
+            else
+            {
+                zombie.target = Entity.Null;
+                
+            }
         }
-
     }
 
-    //[BurstCompile]
     public static void ExitState(ref NPC npc)
     {
         npc.timer = 0;

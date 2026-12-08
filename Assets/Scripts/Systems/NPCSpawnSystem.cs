@@ -36,7 +36,8 @@ partial struct NPCSpawnSystem : ISystem
             if (n >= npcSpawner.infectedCount) continue;
             state.EntityManager.AddComponentData(npc, new Infection
             {
-                infection = 15f
+                infection = 15f,
+                isInfected = true
             });
         }
         state.EntityManager.DestroyEntity(_spawnFlag);
