@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using HighProject.MapCore;
 using Unity.Mathematics;
 
 namespace HighProject.Map

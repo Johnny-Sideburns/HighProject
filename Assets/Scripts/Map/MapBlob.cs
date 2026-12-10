@@ -30,10 +30,10 @@ namespace HighProject.Map
         public int Height;
         public ulong Checksum;
 
-        // See HighProject.MapCore.CellFlags.
+        // See CellFlags.
         public BlobArray<byte> Flags;
 
-        // See HighProject.MapCore.SurfaceKind.
+        // See SurfaceKind.
         public BlobArray<byte> Surface;
 
         // Movement cost per cell, 255 = blocked.

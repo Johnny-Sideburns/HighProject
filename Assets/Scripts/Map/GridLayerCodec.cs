@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.IO.Compression;
 
-namespace HighProject.MapCore
+namespace HighProject.Map
 {
     // The four per-cell layers of a baked grid.
     public sealed class GridLayers

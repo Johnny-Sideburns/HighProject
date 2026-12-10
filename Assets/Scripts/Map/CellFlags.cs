@@ -1,6 +1,6 @@
 using System;
 
-namespace HighProject.MapCore
+namespace HighProject.Map
 {
     // Per-cell facts about the ground. Stored as one byte per cell.
     [Flags]

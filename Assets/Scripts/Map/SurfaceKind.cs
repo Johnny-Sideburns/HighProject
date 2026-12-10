@@ -1,4 +1,4 @@
-namespace HighProject.MapCore
+namespace HighProject.Map
 {
     // What the ground of a cell is made of, independent of whether it can be entered (that is CellFlags.Blocked).
     // Used for movement cost now and for visuals and behaviour later.

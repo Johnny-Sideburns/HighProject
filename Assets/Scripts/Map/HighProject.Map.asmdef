@@ -2,7 +2,6 @@
     "name": "HighProject.Map",
     "rootNamespace": "HighProject.Map",
     "references": [
-        "HighProject.MapCore",
         "Unity.Entities",
         "Unity.Entities.Hybrid",
         "Unity.Collections",
