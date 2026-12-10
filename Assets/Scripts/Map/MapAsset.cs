@@ -12,7 +12,7 @@ namespace HighProject.Map
         public bool isRelation;
         public float heightMeters;
 
-        // 0 = default, 1 = from building:levels, 2 = from the height tag (see HighProject.MapCore.HeightSource).
+        // 0 = default, 1 = from building:levels, 2 = from the height tag.
         public byte heightSource;
         public float areaSquareMeters;
         public Vector2 centroid;
@@ -28,13 +28,14 @@ namespace HighProject.Map
         public int buildingIndex;
     }
 
-    // The baked map: grid layers, building list, entrances, render meshes and ground texture. Written by the Map Bake
-    // window, read by the SubScene baker, which turns it into a MapBlob that every world can read.
+    // The baked map: grid layers, building list, entrances, render meshes and ground texture. Read by the SubScene
+    // baker, which turns it into a MapBlob that every world can read. The asset was baked once from OpenStreetMap
+    // data with a tool that is kept on the map-baker-archive branch.
     //
     // The per-cell layers are stored as ONE compressed byte array (a few hundred KB for a million cells), never as
     // separate arrays of millions of bytes: Unity's Inspector, previews and serializer cost memory per array element,
-    // and a 7 million element array made the editor allocate gigabytes and freeze. Use MapAssetEditor (the custom
-    // Inspector) to look at an asset; the fields are hidden from the default Inspector on purpose.
+    // and a 7 million element array made the editor allocate gigabytes and freeze. The fields are hidden from the
+    // Inspector on purpose.
     public sealed class MapAsset : ScriptableObject
     {
         // Bump when the layout of the stored data changes. Version 2 = compressed layers.
@@ -114,49 +115,5 @@ namespace HighProject.Map
                    && width > 0 && height > 0
                    && packedLayers != null && packedLayers.Length > 0;
         }
-
-        // Fills the asset. Used by the editor after a bake; packs the layers (about 50 ms for a million cells).
-        public void Assign(MapAssetContent content)
-        {
-            var layers = new GridLayers(content.Flags, content.Surface, content.Cost, content.BuildingIdBytes);
-            packedLayers = GridLayerCodec.Pack(layers, content.Width * content.Height);
-
-            formatVersion = CurrentFormatVersion;
-            checksum = content.Checksum;
-            sourcePath = content.SourcePath;
-            centerLatitude = content.CenterLatitude;
-            centerLongitude = content.CenterLongitude;
-            cellSize = content.CellSize;
-            originX = content.OriginX;
-            originZ = content.OriginZ;
-            width = content.Width;
-            height = content.Height;
-            buildings = content.Buildings;
-            entrances = content.Entrances;
-            buildingMeshes = content.BuildingMeshes;
-            groundTexture = content.GroundTexture;
-        }
-    }
-
-    // Plain bundle of everything a MapAsset stores, so the editor can fill an asset in one call.
-    public sealed class MapAssetContent
-    {
-        public string Checksum { get; set; }
-        public string SourcePath { get; set; }
-        public double CenterLatitude { get; set; }
-        public double CenterLongitude { get; set; }
-        public float CellSize { get; set; }
-        public double OriginX { get; set; }
-        public double OriginZ { get; set; }
-        public int Width { get; set; }
-        public int Height { get; set; }
-        public byte[] Flags { get; set; }
-        public byte[] Surface { get; set; }
-        public byte[] Cost { get; set; }
-        public byte[] BuildingIdBytes { get; set; }
-        public MapBuildingData[] Buildings { get; set; }
-        public MapEntranceData[] Entrances { get; set; }
-        public Mesh[] BuildingMeshes { get; set; }
-        public Texture2D GroundTexture { get; set; }
     }
 }
