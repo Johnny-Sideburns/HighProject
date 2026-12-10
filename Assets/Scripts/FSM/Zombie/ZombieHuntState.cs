@@ -8,7 +8,6 @@ using UnityEngine;
 [BurstCompile]
 public static class ZombieHuntState
 {
-    //[BurstCompile]
     public static EZombieState GetNextState(in NPC npc, in LocalTransform transform, in Zombie zombie)
     {
 
@@ -17,14 +16,12 @@ public static class ZombieHuntState
         return EZombieState.Hunt;
     }
 
-    //[BurstCompile]
     public static void EnterState(ref NPC npc)
     {
         npc.isRunning = true;
         npc.hasTarget = true;
     }
 
-    //[BurstCompile]
     public static void UpdateState(ref NPC npc, ref Zombie zombie, in LocalTransform transform, ComponentLookup<LocalToWorld> transformLookup)
     {
         //update Target position
@@ -39,17 +36,14 @@ public static class ZombieHuntState
         else
         {
             zombie.target = Entity.Null;
-            //Debug.Log("target doesn't exist");
         }
     }
 
-    //[BurstCompile]
     public static void ExitState(ref NPC npc, ref Zombie zombie)
     {
         npc.hasTarget = false;
         npc.isRunning = false;
         zombie.target = Entity.Null;
-        //Debug.Log("exit hunt");
 
     }
 }

@@ -1,6 +1,4 @@
 using Unity.Burst;
-using Unity.Transforms;
-using Unity.Mathematics;
 using Unity.Entities;
 
 [BurstCompile]

@@ -3,9 +3,10 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics.Systems;
 using Unity.Transforms;
+using UnityEngine;
 
-[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
-[UpdateInGroup(typeof(BeforePhysicsSystemGroup))]
+[WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
+[UpdateInGroup(typeof(InitializationSystemGroup))]
 partial struct NPCSpawnSystem : ISystem
 {
     private Unity.Mathematics.Random _random;
@@ -17,11 +18,14 @@ partial struct NPCSpawnSystem : ISystem
         _spawnFlag = state.EntityManager.CreateEntity();
         state.EntityManager.AddComponent<SpawnFlag>(_spawnFlag);
         state.RequireForUpdate<SpawnFlag>();
+        state.RequireForUpdate<NPCSpawner>();
     }
 
-    [BurstCompile]
+    //[BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
+        Debug.Log("commencing spawning");
+        Debug.Log($"NPCSpawnSystem executing in: {state.WorldUnmanaged.Name}");
         var npcSpawner = SystemAPI.GetSingleton<NPCSpawner>();
         for (int n = 0; n < npcSpawner.npcCount; n++)
         {
@@ -40,6 +44,7 @@ partial struct NPCSpawnSystem : ISystem
                 isInfected = true
             });
         }
+        Debug.Log("finished spawning");
         state.EntityManager.DestroyEntity(_spawnFlag);
     }
 }

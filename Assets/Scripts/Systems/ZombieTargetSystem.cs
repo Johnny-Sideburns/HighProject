@@ -3,7 +3,7 @@ using Unity.Entities;
 using Unity.Physics;
 using Unity.Physics.Systems;
 
-[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
+//[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
 [UpdateInGroup(typeof(AfterPhysicsSystemGroup))]
 partial struct ZombieTargetSystem : ISystem
 {
