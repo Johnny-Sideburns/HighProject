@@ -8,7 +8,7 @@ namespace HighProject.Map
     [DisallowMultipleComponent]
     public sealed class MapAuthoring : MonoBehaviour
     {
-        [Tooltip("The baked map, created with the Map Bake window (Save Map Asset).")]
+        [Tooltip("The baked map asset (Assets/MapData/Baked).")]
         [SerializeField] MapAsset mapAsset = null;
 
         public MapAsset MapAsset => mapAsset;
@@ -19,7 +19,7 @@ namespace HighProject.Map
             {
                 if (authoring.mapAsset == null)
                 {
-                    Debug.LogError("MapAuthoring has no MapAsset assigned: bake the map in the Map Bake window, save the asset and assign it here.", authoring);
+                    Debug.LogError("MapAuthoring has no MapAsset assigned: assign the baked map from Assets/MapData/Baked.", authoring);
                     return;
                 }
 
