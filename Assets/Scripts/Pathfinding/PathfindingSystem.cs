@@ -1,0 +1,78 @@
+using HighProject.Map;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace HighProject.Pathfinding
+{
+    // Answers every enabled PathRequest with a grid A* search, one agent per job iteration, spread over all cores.
+    [BurstCompile]
+    public partial struct PathfindingSystem : ISystem
+    {
+        [BurstCompile]
+        public void OnCreate(ref SystemState state)
+        {
+            state.RequireForUpdate<MapSingleton>();
+            state.RequireForUpdate<PathRequest>();
+        }
+
+        [BurstCompile]
+        public void OnUpdate(ref SystemState state)
+        {
+            new FindPathJob
+            {
+                Map = SystemAPI.GetSingleton<MapSingleton>().Blob
+            }.ScheduleParallel();
+        }
+    }
+
+    // Only visits entities whose PathRequest is enabled.
+    [BurstCompile]
+    partial struct FindPathJob : IJobEntity
+    {
+        public BlobAssetReference<MapBlob> Map;
+
+        // The request is only read, but it is taken by ref: EnabledRefRW already needs write access to
+        // PathRequest, and the safety system does not allow a read-only and a writable handle to the same type.
+        void Execute(ref PathRequest request, EnabledRefRW<PathRequest> requestEnabled, ref PathResult result,
+                     DynamicBuffer<PathWaypoint> waypoints)
+        {
+            ref MapBlob map = ref Map.Value;
+            requestEnabled.ValueRW = false;
+            waypoints.Clear();
+            result.Status = PathStatus.NotFound;
+
+            if (!map.TryGetCell(request.Start, out int startX, out int startZ)
+                || !map.TryGetCell(request.Goal, out int goalX, out int goalZ))
+            {
+                return;
+            }
+
+            var cells = new NativeList<int2>(256, Allocator.Temp);
+            if (GridAStar.FindPath(ref map, new int2(startX, startZ), new int2(goalX, goalZ), cells))
+            {
+                AddWaypoints(ref map, cells, request.Goal, waypoints);
+                result.Status = PathStatus.Found;
+            }
+
+            cells.Dispose();
+        }
+
+        // Keeps only the cells where the path turns, so a straight stretch becomes a single waypoint.
+        static void AddWaypoints(ref MapBlob map, NativeList<int2> cells, float2 goal, DynamicBuffer<PathWaypoint> waypoints)
+        {
+            for (int i = 1; i < cells.Length - 1; i++)
+            {
+                int2 incoming = cells[i] - cells[i - 1];
+                int2 outgoing = cells[i + 1] - cells[i];
+                if (math.any(incoming != outgoing))
+                {
+                    waypoints.Add(new PathWaypoint { Position = map.CellCenter(cells[i].x, cells[i].y) });
+                }
+            }
+
+            waypoints.Add(new PathWaypoint { Position = goal });
+        }
+    }
+}
