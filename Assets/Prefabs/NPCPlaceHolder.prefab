@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 5721611008030585897}
   - component: {fileID: 836900467309686251}
   - component: {fileID: 1076521406358757790}
+  - component: {fileID: 3816402257169014620}
   m_Layer: 8
   m_Name: NPCPlaceHolder
   m_TagString: Untagged
@@ -130,6 +131,7 @@ SphereCollider:
   m_Radius: 1
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &836900467309686251
+--- !u!114 &3816402257169014620
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -167,3 +169,6 @@ MonoBehaviour:
   Importance: 1
   MaxSendRate: 0
   prefabId: 3a3e8cd1cd949ef42babcef33497e553
+  m_Script: {fileID: 11500000, guid: 357600c48b5549e429fef000e734b727, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HighProject.Pathfinding::HighProject.Pathfinding.PathAgentAuthoring

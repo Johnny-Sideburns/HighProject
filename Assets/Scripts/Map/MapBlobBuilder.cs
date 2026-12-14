@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.IO;
-using HighProject.MapCore;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;

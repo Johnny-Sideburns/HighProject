@@ -1,15 +1,18 @@
+using HighProject.Pathfinding;
 using Unity.Entities;
 using Unity.Burst;
 using Unity.Transforms;
 using Unity.Physics;
 
 [BurstCompile]
+[WithPresent(typeof(PathRequest))] // run for every NPC, not only those with an open path request
 public partial struct NPCFSMJob : IJobEntity
 {
     public float _dt;
-    
+
     [BurstCompile]
-    public void Execute(ref LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, ref NPCRandom npcRandom, ref PhysicsCollider collider)
+    public void Execute(ref LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, ref NPCRandom npcRandom, ref PhysicsCollider collider,
+        ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
         ENPCState state = npcFsm.state;
         ENPCState nextState;
@@ -36,15 +39,15 @@ public partial struct NPCFSMJob : IJobEntity
             case ENPCState.Walk:
                 if (!npcFsm.initiated)
                 {
-                    NPCWalkState.EnterState(ref npc, ref transform, ref npcRandom);
+                    NPCWalkState.EnterState(ref npc, ref transform, ref npcRandom, ref pathRequest, pathRequestEnabled, ref pathResult);
                     npcFsm.initiated = true;
                     break;
                 }
 
-                nextState = NPCWalkState.GetNextState(ref npc, ref transform);
-                if (nextState == state) 
+                nextState = NPCWalkState.GetNextState(ref transform, in pathRequest, in pathResult);
+                if (nextState == state)
                 {
-                    NPCWalkState.UpdateState(ref npc, ref transform, _dt);
+                    NPCWalkState.UpdateState(ref npc, ref transform, ref pathResult, in waypoints);
                     break;
                 }
                 NPCWalkState.ExitState(ref npc);
