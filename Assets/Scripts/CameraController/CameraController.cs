@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Serialization;
 
 // Based on the tutorial "Building a Camera Controller for a Strategy Game" by Game Dev Guide:
 // https://www.youtube.com/watch?v=rnqF6S7PfFA
@@ -31,12 +30,22 @@ public class CameraController : MonoBehaviour
     [Tooltip("Degrees per screen pixel while rotating with the mouse.")]
     [SerializeField, Min(0f)] float mouseRotateSensitivity = 0.2f;
 
-    [Header("Zoom (offset applied to the camera's local position)")]
-    [Tooltip("Applied once per mouse wheel notch.")]
-    [FormerlySerializedAs("zoomAmount")]
-    [SerializeField] Vector3 scrollZoomStep = new Vector3(0f, -10f, 10f);
-    [Tooltip("Applied per second while the zoom keys are held.")]
-    [SerializeField] Vector3 keyZoomSpeed = new Vector3(0f, -20f, 20f);
+    [Header("Zoom (distance from the rig to the camera)")]
+    [Tooltip("Fraction of the current distance zoomed per mouse wheel notch.")]
+    [SerializeField, Range(0f, 0.9f)] float scrollZoomFraction = 0.15f;
+    [Tooltip("Zoom speed while the zoom keys are held, in multiples of the current distance per second.")]
+    [SerializeField, Min(0f)] float keyZoomRate = 1.5f;
+    [SerializeField, Min(0.1f)] float minZoomDistance = 5f;
+    [Tooltip("Keep below the camera's far clip plane, or the ground disappears when zoomed out.")]
+    [SerializeField, Min(0.1f)] float maxZoomDistance = 800f;
+    [Tooltip("The camera never goes lower than this above the ground plane.")]
+    [SerializeField, Min(0f)] float minHeightAboveGround = 2f;
+
+    [Header("Pitch (degrees, follows the zoom)")]
+    [Tooltip("Pitch when the camera is right at the rig. Zooming out raises it towards 90 (straight down).")]
+    [SerializeField, Range(0f, 89f)] float closePitch = 20f;
+    [Tooltip("Distance at which the pitch has covered half the way from closePitch to 90.")]
+    [SerializeField, Min(0.1f)] float pitchHalfwayDistance = 125f;
 
     [Header("Smoothing")]
     [Tooltip("Higher values make the camera catch up with its target faster.")]
@@ -49,7 +58,8 @@ public class CameraController : MonoBehaviour
 
     Vector3 targetPosition;
     Quaternion targetRotation;
-    Vector3 targetZoom;
+    float targetZoomDistance;
+    float zoomDistance;
 
     Vector3 dragStartPoint;
     Vector2 lastRotatePointer;
@@ -86,7 +96,8 @@ public class CameraController : MonoBehaviour
     {
         targetPosition = transform.position;
         targetRotation = transform.rotation;
-        targetZoom = cameraTransform.localPosition;
+        zoomDistance = Mathf.Clamp(cameraTransform.localPosition.magnitude, minZoomDistance, maxZoomDistance);
+        targetZoomDistance = zoomDistance;
     }
 
     // Update is called once per frame
@@ -105,7 +116,8 @@ public class CameraController : MonoBehaviour
         float scroll = scrollZoomAction.action.ReadValue<float>();
         if (scroll != 0f)
         {
-            targetZoom += scrollZoomStep * Mathf.Sign(scroll);
+            // Scrolling up zooms in. Zooming by a fraction of the distance feels the same at every height.
+            targetZoomDistance *= 1f - scrollZoomFraction * Mathf.Sign(scroll);
         }
 
         Vector2 pointer = pointerAction.action.ReadValue<Vector2>();
@@ -142,7 +154,8 @@ public class CameraController : MonoBehaviour
         float rotate = rotateAction.action.ReadValue<float>();
         targetRotation *= Quaternion.Euler(0f, rotate * keyRotateSpeed * deltaTime, 0f);
 
-        targetZoom += keyZoomSpeed * (zoomAction.action.ReadValue<float>() * deltaTime);
+        // Positive zoom input zooms in.
+        targetZoomDistance *= Mathf.Exp(-keyZoomRate * zoomAction.action.ReadValue<float>() * deltaTime);
     }
 
     bool TryGetGroundPoint(Vector2 screenPoint, out Vector3 point)
@@ -166,6 +179,54 @@ public class CameraController : MonoBehaviour
 
         transform.position = Vector3.Lerp(transform.position, targetPosition, t);
         transform.rotation = Quaternion.Lerp(transform.rotation, targetRotation, t);
-        cameraTransform.localPosition = Vector3.Lerp(cameraTransform.localPosition, targetZoom, t);
+
+        targetZoomDistance = Mathf.Clamp(targetZoomDistance, LowestZoomDistance(), maxZoomDistance);
+        zoomDistance = Mathf.Lerp(zoomDistance, targetZoomDistance, t);
+        // Smoothing can lag behind the target, so the current distance is clamped too.
+        zoomDistance = Mathf.Max(zoomDistance, LowestZoomDistance());
+
+        // The camera sits on a sphere around the rig and always looks at it, tilted by the zoom's pitch.
+        Quaternion pitch = Quaternion.Euler(PitchAt(zoomDistance), 0f, 0f);
+        cameraTransform.localRotation = pitch;
+        cameraTransform.localPosition = pitch * new Vector3(0f, 0f, -zoomDistance);
+    }
+
+    // Rises from closePitch at distance 0 towards 90 degrees, reaching it only at infinite distance.
+    float PitchAt(float distance)
+    {
+        return 90f - (90f - closePitch) * pitchHalfwayDistance / (pitchHalfwayDistance + distance);
+    }
+
+    float HeightAboveGroundAt(float distance)
+    {
+        float rigHeight = transform.position.y + GroundPlane.distance;
+        return rigHeight + distance * Mathf.Sin(PitchAt(distance) * Mathf.Deg2Rad);
+    }
+
+    // The smallest zoom distance that keeps the camera minHeightAboveGround over the ground plane.
+    // The height only grows with distance, so a bisection finds it.
+    float LowestZoomDistance()
+    {
+        float low = minZoomDistance;
+        if (HeightAboveGroundAt(low) >= minHeightAboveGround)
+        {
+            return low;
+        }
+
+        float high = maxZoomDistance;
+        for (int i = 0; i < 24; i++)
+        {
+            float middle = 0.5f * (low + high);
+            if (HeightAboveGroundAt(middle) >= minHeightAboveGround)
+            {
+                high = middle;
+            }
+            else
+            {
+                low = middle;
+            }
+        }
+
+        return high;
     }
 }
