@@ -6,7 +6,6 @@ using Unity.Entities;
 [BurstCompile]
 public static class ZombieRoamState
 {
-    //[BurstCompile]
     public static EZombieState GetNextState(in NPC npc, in LocalTransform transform, in Zombie zombie)
     {
         if (zombie.target != Entity.Null) return EZombieState.Hunt;
@@ -14,7 +13,6 @@ public static class ZombieRoamState
         return EZombieState.Roam;
     }
 
-    //[BurstCompile]
     public static void EnterState(ref NPC npc, in LocalTransform transform, ref NPCRandom npcRandom)
     {
         Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
@@ -29,12 +27,10 @@ public static class ZombieRoamState
         npc.hasTarget = true;
     }
 
-    //[BurstCompile]
     public static void UpdateState()
     {
     }
 
-    //[BurstCompile]
     public static void ExitState(ref NPC npc)
     {
         npc.hasTarget = false;

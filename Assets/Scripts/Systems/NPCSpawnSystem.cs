@@ -2,11 +2,11 @@ using HighProject.Map;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Physics.Systems;
 using Unity.Transforms;
+using UnityEngine;
 
-[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
-[UpdateInGroup(typeof(BeforePhysicsSystemGroup))]
+[WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
+[UpdateInGroup(typeof(InitializationSystemGroup))]
 partial struct NPCSpawnSystem : ISystem
 {
     private Unity.Mathematics.Random _random;
@@ -22,9 +22,11 @@ partial struct NPCSpawnSystem : ISystem
         state.RequireForUpdate<MapSingleton>();
     }
 
-    [BurstCompile]
+    //[BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
+        Debug.Log("commencing spawning");
+        Debug.Log($"NPCSpawnSystem executing in: {state.WorldUnmanaged.Name}");
         var npcSpawner = SystemAPI.GetSingleton<NPCSpawner>();
         ref MapBlob map = ref SystemAPI.GetSingleton<MapSingleton>().Blob.Value;
         float2 mapMin = map.Origin;
@@ -47,9 +49,11 @@ partial struct NPCSpawnSystem : ISystem
             if (n >= npcSpawner.infectedCount) continue;
             state.EntityManager.AddComponentData(npc, new Infection
             {
-                infection = 15f
+                infection = 15f,
+                isInfected = true
             });
         }
+        Debug.Log("finished spawning");
         state.EntityManager.DestroyEntity(_spawnFlag);
     }
 }

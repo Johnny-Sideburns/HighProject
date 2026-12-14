@@ -7,6 +7,8 @@ public partial struct ZombieFSMJob : IJobEntity
 {
     [ReadOnly]
     public ComponentLookup<LocalToWorld> _transformLookup;
+    public ComponentLookup<Infection> _infectionLookup;
+
     public EntityCommandBuffer.ParallelWriter _ecb;
 
     public float _dt;
@@ -86,7 +88,7 @@ public partial struct ZombieFSMJob : IJobEntity
                 nextState = ZombieBiteState.GetNextState(in npc, in zombie);
                 if (nextState == state) 
                 {
-                    ZombieBiteState.UpdateState(ref npc, ref zombie, _dt, _ecb);
+                    ZombieBiteState.UpdateState(ref npc, ref zombie, _dt, _infectionLookup);
                     break;
                 }
                 ZombieBiteState.ExitState(ref npc);

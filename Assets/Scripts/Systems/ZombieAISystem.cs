@@ -26,7 +26,7 @@ partial struct ZombieAISystem : ISystem
     {
         //var physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>();
         var transformLookup = SystemAPI.GetComponentLookup<LocalToWorld>(true);
-        var npcLookup = SystemAPI.GetComponentLookup<NPC>(false);
+        var infectionLookup = SystemAPI.GetComponentLookup<Infection>(false);
         var ecbParallel = SystemAPI.GetSingleton <BeginSimulationEntityCommandBufferSystem .Singleton>().CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
         float deltaTime = SystemAPI.Time.DeltaTime;
         
@@ -40,6 +40,7 @@ partial struct ZombieAISystem : ISystem
 
         new ZombieFSMJob{
             _transformLookup = transformLookup,
+            _infectionLookup = infectionLookup,
             _ecb = ecbParallel,
             _dt = deltaTime
         }.Schedule();

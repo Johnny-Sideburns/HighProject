@@ -34,6 +34,12 @@ public class NPCBaker : MonoBehaviour
             {
                 color = new float4(_color.r, _color.g, _color.b, _color.a) 
             });
+            AddComponent(entity, new Infection
+            {
+                infection = 0,
+                isInfected = false
+            });
+
         }
     }
 }
