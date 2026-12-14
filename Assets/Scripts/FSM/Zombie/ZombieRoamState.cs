@@ -22,8 +22,8 @@ public static class ZombieRoamState
         
         float randomX = random.NextFloat(-10f, 10f);
         float randomZ = random.NextFloat(-10f, 10f);
-        randomX = math.clamp(transform.Position.x + randomX, -50f, 50f);
-        randomZ = math.clamp(transform.Position.z + randomZ, -50f, 50f);
+        randomX = transform.Position.x + randomX;
+        randomZ = transform.Position.z + randomZ;
         npc.targetPosition = new float3(randomX, 1, randomZ);
         
         npc.hasTarget = true;

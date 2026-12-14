@@ -20,7 +20,8 @@ request.Goal = target.xz;
 result.Status = PathStatus.Pending;
 requestEnabled.ValueRW = true;   // EnabledRefRW<PathRequest>, or SetComponentEnabled<PathRequest>
 
-// Later, once result.Status == PathStatus.Found: walk to waypoints[0], then waypoints[1], ...
+// Later, once result.Status == PathStatus.Found: walk to waypoints[result.NextWaypoint] and increase
+// NextWaypoint on arrival. NPCWalkState does exactly this.
 ```
 Positions are map metres: `x` is the scene's x, `y` is the scene's z.
 

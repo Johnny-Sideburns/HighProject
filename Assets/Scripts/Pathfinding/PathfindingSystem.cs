@@ -42,6 +42,7 @@ namespace HighProject.Pathfinding
             requestEnabled.ValueRW = false;
             waypoints.Clear();
             result.Status = PathStatus.NotFound;
+            result.NextWaypoint = 0;
 
             if (!map.TryGetCell(request.Start, out int startX, out int startZ)
                 || !map.TryGetCell(request.Goal, out int goalX, out int goalZ))

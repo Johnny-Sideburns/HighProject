@@ -1,3 +1,4 @@
+using HighProject.Map;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -17,16 +18,26 @@ partial struct NPCSpawnSystem : ISystem
         _spawnFlag = state.EntityManager.CreateEntity();
         state.EntityManager.AddComponent<SpawnFlag>(_spawnFlag);
         state.RequireForUpdate<SpawnFlag>();
+        state.RequireForUpdate<NPCSpawner>();
+        state.RequireForUpdate<MapSingleton>();
     }
 
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
         var npcSpawner = SystemAPI.GetSingleton<NPCSpawner>();
+        ref MapBlob map = ref SystemAPI.GetSingleton<MapSingleton>().Blob.Value;
+        float2 mapMin = map.Origin;
+        float2 mapMax = map.Origin + new float2(map.Width, map.Height) * map.CellSize;
         for (int n = 0; n < npcSpawner.npcCount; n++)
         {
-            float randomX = _random.NextFloat(-50f, 50f);
-            float randomZ = _random.NextFloat(-50f, 50f);
+            // Draw positions anywhere on the map until one lands on a spawnable cell (walkable, in the main connected area).
+            float randomX, randomZ;
+            do
+            {
+                randomX = _random.NextFloat(mapMin.x, mapMax.x);
+                randomZ = _random.NextFloat(mapMin.y, mapMax.y);
+            } while (!map.TryGetCell(new float2(randomX, randomZ), out int x, out int z) || !map.IsSpawnable(map.Index(x, z)));
             Entity npc = state.EntityManager.Instantiate(npcSpawner.npcPrefab);
             state.EntityManager.SetComponentData(npc, LocalTransform.FromPosition(new float3(randomX, 1f, randomZ)));
             state.EntityManager.SetComponentData(npc, new NPCRandom

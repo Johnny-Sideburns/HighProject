@@ -30,6 +30,9 @@ namespace HighProject.Pathfinding
     public struct PathResult : IComponentData
     {
         public PathStatus Status;
+
+        // Index of the waypoint the agent is walking to. Set to 0 when a path is found; the agent advances it.
+        public int NextWaypoint;
     }
 
     // The found path, in walking order. The start is left out (the agent is already there) and the last
