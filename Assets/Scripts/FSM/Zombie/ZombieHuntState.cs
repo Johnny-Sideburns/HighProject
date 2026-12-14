@@ -11,7 +11,7 @@ public static class ZombieHuntState
     public static EZombieState GetNextState(in NPC npc, in LocalTransform transform, in Zombie zombie)
     {
 
-        if (math.distance(transform.Position, npc.targetPosition) < 0.5f) return EZombieState.Bite;
+        if (math.distance(transform.Position, npc.targetPosition) <= 0.8f) return EZombieState.Bite;
         if (zombie.target == Entity.Null) return EZombieState.Idle;
         return EZombieState.Hunt;
     }
