@@ -1,6 +1,11 @@
 using Unity.Burst;
 using Unity.Entities;
+using Unity.NetCode;
 
+[WorldSystemFilter(
+    WorldSystemFilterFlags.ServerSimulation |
+    WorldSystemFilterFlags.ClientSimulation)]
+[UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
 partial struct NPCAISystem : ISystem
 {
     [BurstCompile]

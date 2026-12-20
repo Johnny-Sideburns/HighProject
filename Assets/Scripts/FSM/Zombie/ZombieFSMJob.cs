@@ -2,7 +2,10 @@ using Unity.Entities;
 using Unity.Transforms;
 using Unity.Burst;
 using Unity.Collections;
+using Unity.NetCode;
 
+[BurstCompile]
+[WithAll(typeof(Simulate))]
 public partial struct ZombieFSMJob : IJobEntity
 {
     [ReadOnly]

@@ -1,10 +1,12 @@
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.NetCode;
 using Unity.Physics;
 using Unity.Physics.Extensions;
 
 [BurstCompile]
+[WithAll(typeof(Simulate))]
 public partial struct InfectionJob : IJobEntity
 {
     public EntityCommandBuffer.ParallelWriter _ecb;
@@ -39,13 +41,18 @@ public partial struct InfectionJob : IJobEntity
 
 public struct Infection : IComponentData
 {
+    [GhostField]
     public float infection;
+    [GhostField]
     public bool isInfected;
 }
 
 public struct Zombie : IComponentData
 {
+    [GhostField]
     public bool hasTarget;
+    [GhostField]
     public Entity target;
+    [GhostField]
     public float biteCoolDown;
 }

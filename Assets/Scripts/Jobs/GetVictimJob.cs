@@ -15,7 +15,6 @@ public partial struct GetVictimJob : IJobEntity
         
         //TODO:
         //something to stop this from running for efficiency
-        
         var input = new PointDistanceInput
         {
             Position = transform.Position,

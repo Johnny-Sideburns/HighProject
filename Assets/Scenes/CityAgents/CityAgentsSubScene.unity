@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 975992108}
   - component: {fileID: 975992109}
+  - component: {fileID: 975992110}
   m_Layer: 0
   m_Name: Settings
   m_TagString: Untagged
@@ -163,9 +164,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc54711d3587abd4da22b40e6239b120, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Settings
-  _nPCCount: 10000
+  _nPCCount: 1000
   _nPCPrefab: {fileID: 1417117457922595081, guid: 3a3e8cd1cd949ef42babcef33497e553, type: 3}
   _infectedCount: 100
+--- !u!114 &975992110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 975992107}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd6bf266b32e49ac8c5951317b6b250, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.NetCode.Physics.Hybrid::Unity.NetCode.NetCodePhysicsConfig
+  PhysicGroupRunMode: 1
+  EnableLagCompensation: 0
+  ServerHistorySize: 0
+  ClientHistorySize: 1
+  ClientNonGhostWorldIndex: 0
+  DeepCopyDynamicColliders: 1
+  DeepCopyStaticColliders: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

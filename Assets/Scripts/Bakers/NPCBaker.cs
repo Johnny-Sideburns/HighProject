@@ -3,6 +3,7 @@ using UnityEngine;
 using Unity.Mathematics;
 using Unity.Burst;
 using Unity.Rendering;
+using Unity.NetCode;
 
 [BurstCompile]
 public class NPCBaker : MonoBehaviour
@@ -57,5 +58,6 @@ public struct NPC : IComponentData
 [MaterialProperty("_BaseColor")]
 public struct BaseColor : IComponentData
 {
+    [GhostField]
     public float4 color;
 }

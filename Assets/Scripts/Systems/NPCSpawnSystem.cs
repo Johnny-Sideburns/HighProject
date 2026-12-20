@@ -2,11 +2,12 @@ using HighProject.Map;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.NetCode;
 using Unity.Transforms;
 using UnityEngine;
 
-//[WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
-[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
+[WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
+//[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
 [UpdateInGroup(typeof(InitializationSystemGroup))]
 partial struct NPCSpawnSystem : ISystem
 {
@@ -63,5 +64,6 @@ public struct SpawnFlag : IComponentData {}
 
 public struct NPCRandom : IComponentData
 {
+    [GhostField]
     public uint random;
 }

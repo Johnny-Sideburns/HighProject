@@ -5,8 +5,13 @@ using Unity.Transforms;
 using Unity.Physics.Systems;
 using UnityEngine;
 
-[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
-[UpdateInGroup(typeof(AfterPhysicsSystemGroup))]
+using Unity.NetCode;
+
+[WorldSystemFilter(
+    WorldSystemFilterFlags.ServerSimulation |
+    WorldSystemFilterFlags.ClientSimulation)]
+[UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
+//[UpdateInGroup(typeof(AfterPhysicsSystemGroup))]
 partial struct ZombieAISystem : ISystem
 {
     [BurstCompile]
