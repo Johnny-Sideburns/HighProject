@@ -1,4 +1,5 @@
 using Unity.Entities;
+using Unity.NetCode;
 
 public partial struct GrappleJob : IJobEntity
 {
@@ -9,10 +10,13 @@ public partial struct GrappleJob : IJobEntity
     {
         grappled.timer -= _dt;
         if (grappled.timer > 0) return;
-        _ecb.RemoveComponent<Grappled>(sortKey, entity);
+        //_ecb.RemoveComponent<Grappled>(sortKey, entity);
+        _ecb.SetComponentEnabled<Grappled>(sortKey, entity, false);
     }
 }
 
-public struct Grappled : IComponentData{
-    public float timer;
+[GhostEnabledBit]
+public struct Grappled : IComponentData, IEnableableComponent
+{
+    [GhostField] public float timer;
 }

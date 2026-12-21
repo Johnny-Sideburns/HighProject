@@ -19,9 +19,12 @@ public static class ZombieBiteState
         npc.timer = r;
         if (zombie.target != Entity.Null)
         {
+            /*
             _ecb.AddComponent(zombie.target.Index, zombie.target, new Grappled{
                 timer = r
                 });
+            */
+            _ecb.SetComponentEnabled<Grappled>(zombie.target.Index, zombie.target, true);
         }
         npc.hold = true;
     }

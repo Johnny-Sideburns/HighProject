@@ -51,8 +51,9 @@ public class NPCBaker : MonoBehaviour
                 state = EZombieState.Idle,
                 initiated = false
             });
+            AddComponent(entity, new Grappled());
             SetComponentEnabled<Zombie>(entity, false);
-            //SetComponentEnabled<Infection>(entity, false);
+            SetComponentEnabled<Grappled>(entity, false);
             SetComponentEnabled<ZombieFSM>(entity, false);
         }
     }
