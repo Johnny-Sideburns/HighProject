@@ -2,14 +2,12 @@ using HighProject.Pathfinding;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Transforms;
-using UnityEngine;
 using Unity.Mathematics;
 
 [BurstCompile]
 public static class NPCWalkState
 {
-    //[BurstCompile]
-    public static ENPCState GetNextState(ref LocalTransform transform, in PathRequest pathRequest, in PathResult pathResult)
+    public static ENPCState GetNextState(in LocalTransform transform, in PathRequest pathRequest, in PathResult pathResult)
     {
         // The random goal was inside a building or cut off: stand idle and pick a new one later.
         if (pathResult.Status == PathStatus.NotFound) return ENPCState.Idle;
@@ -17,8 +15,7 @@ public static class NPCWalkState
         return ENPCState.Walk;
     }
 
-    //[BurstCompile]
-    public static void EnterState(ref NPC npc, ref LocalTransform transform, ref NPCRandom npcRandom,
+    public static void EnterState(ref NPC npc, in LocalTransform transform, ref NPCRandom npcRandom,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult)
     {
         Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
@@ -36,8 +33,7 @@ public static class NPCWalkState
         npc.hasTarget = false;
     }
 
-    //[BurstCompile]
-    public static void UpdateState(ref NPC npc, ref LocalTransform transform, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
+    public static void UpdateState(ref NPC npc, in LocalTransform transform, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
         if (pathResult.Status != PathStatus.Found) return;
 

@@ -40,19 +40,33 @@ public class NPCBaker : MonoBehaviour
                 infection = 0,
                 isInfected = false
             });
-
+            AddComponent(entity, new Zombie
+            {
+                hasTarget = false,
+                target = Entity.Null,
+                biteCoolDown = 5f
+            });
+            AddComponent(entity, new ZombieFSM
+            {
+                state = EZombieState.Idle,
+                initiated = false
+            });
+            SetComponentEnabled<Zombie>(entity, false);
+            //SetComponentEnabled<Infection>(entity, false);
+            SetComponentEnabled<ZombieFSM>(entity, false);
         }
     }
 }
 
-public struct NPC : IComponentData
+[GhostEnabledBit]
+public struct NPC : IComponentData, IEnableableComponent
 {
-    public float speed;
-    public float timer;
-    public bool hasTarget;
-    public float3 targetPosition;
-    public bool isRunning;
-    public bool hold;
+    [GhostField] public float speed;
+    [GhostField] public float timer;
+    [GhostField] public bool hasTarget;
+    [GhostField] public float3 targetPosition;
+    [GhostField] public bool isRunning;
+    [GhostField] public bool hold;
 }
 
 [MaterialProperty("_BaseColor")]
@@ -60,4 +74,42 @@ public struct BaseColor : IComponentData
 {
     [GhostField]
     public float4 color;
+}
+
+[GhostEnabledBit]
+public struct Infection : IComponentData, IEnableableComponent
+{
+    [GhostField]
+    public float infection;
+    [GhostField]
+    public bool isInfected;
+}
+
+[GhostEnabledBit]
+public struct Zombie : IComponentData, IEnableableComponent
+{
+    [GhostField]
+    public bool hasTarget;
+    [GhostField]
+    public Entity target;
+    [GhostField]
+    public float biteCoolDown;
+}
+
+[GhostEnabledBit]
+public struct ZombieFSM : IComponentData, IEnableableComponent
+{
+    [GhostField]
+    public EZombieState state;
+    [GhostField]
+    public bool initiated;
+}
+
+[GhostEnabledBit]
+public struct NPCFSM : IComponentData, IEnableableComponent
+{
+    [GhostField]
+    public ENPCState state;
+    [GhostField]
+    public bool initiated;
 }

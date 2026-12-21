@@ -20,6 +20,7 @@ public partial struct InfectionJob : IJobEntity
         infection.infection += _dt;
         if (infection.infection >= 20)
         {
+            /*
             _ecb.RemoveComponent<NPCFSM>(sortKey, entity);
             _ecb.RemoveComponent<Infection>(sortKey, entity);
             _ecb.AddComponent(sortKey, entity, new ZombieFSM
@@ -33,26 +34,13 @@ public partial struct InfectionJob : IJobEntity
                 target = Entity.Null,
                 biteCoolDown = 5f
             });
+            */
+            _ecb.SetComponentEnabled<NPCFSM>(sortKey, entity, false);
+            _ecb.SetComponentEnabled<Infection>(sortKey, entity, false);
+            _ecb.SetComponentEnabled<ZombieFSM>(sortKey, entity, true);
+            _ecb.SetComponentEnabled<Zombie>(sortKey, entity, true);
             baseColor.color = new float4(0f,1f,0f,1f);    
             collider.Value = _zombieCollider;
         }
     }
-}
-
-public struct Infection : IComponentData
-{
-    [GhostField]
-    public float infection;
-    [GhostField]
-    public bool isInfected;
-}
-
-public struct Zombie : IComponentData
-{
-    [GhostField]
-    public bool hasTarget;
-    [GhostField]
-    public Entity target;
-    [GhostField]
-    public float biteCoolDown;
 }

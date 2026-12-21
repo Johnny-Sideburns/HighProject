@@ -13,7 +13,7 @@ public partial struct NPCFSMJob : IJobEntity
     public float _dt;
 
     [BurstCompile]
-    public void Execute(ref LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, ref NPCRandom npcRandom,
+    public void Execute(in LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, ref NPCRandom npcRandom,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
         ENPCState state = npcFsm.state;
@@ -41,15 +41,15 @@ public partial struct NPCFSMJob : IJobEntity
             case ENPCState.Walk:
                 if (!npcFsm.initiated)
                 {
-                    NPCWalkState.EnterState(ref npc, ref transform, ref npcRandom, ref pathRequest, pathRequestEnabled, ref pathResult);
+                    NPCWalkState.EnterState(ref npc, in transform, ref npcRandom, ref pathRequest, pathRequestEnabled, ref pathResult);
                     npcFsm.initiated = true;
                     break;
                 }
 
-                nextState = NPCWalkState.GetNextState(ref transform, in pathRequest, in pathResult);
+                nextState = NPCWalkState.GetNextState(in transform, in pathRequest, in pathResult);
                 if (nextState == state)
                 {
-                    NPCWalkState.UpdateState(ref npc, ref transform, ref pathResult, in waypoints);
+                    NPCWalkState.UpdateState(ref npc, in transform, ref pathResult, in waypoints);
                     break;
                 }
                 NPCWalkState.ExitState(ref npc);
@@ -70,10 +70,3 @@ public enum ENPCState : byte
     Grappled = 2
 }
 
-public struct NPCFSM : IComponentData
-{
-    //[GhostField]
-    public ENPCState state;
-    //[GhostField]
-    public bool initiated;
-}

@@ -45,10 +45,10 @@ public static class ZombieBiteState
         }
     }
 
-    public static void ExitState(ref NPC npc)
+    public static void ExitState(ref NPC npc, ref Zombie zombie)
     {
         npc.timer = 0;
         npc.hold = false;
-        
+        zombie.target = Entity.Null;
     }
 }
