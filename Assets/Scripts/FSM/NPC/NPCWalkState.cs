@@ -2,14 +2,13 @@ using HighProject.Pathfinding;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Transforms;
-using UnityEngine;
 using Unity.Mathematics;
+using Unity.NetCode;
 
 [BurstCompile]
 public static class NPCWalkState
 {
-    //[BurstCompile]
-    public static ENPCState GetNextState(ref LocalTransform transform, in PathRequest pathRequest, in PathResult pathResult)
+    public static ENPCState GetNextState(in LocalTransform transform, in PathRequest pathRequest, in PathResult pathResult)
     {
         // The random goal was inside a building or cut off: stand idle and pick a new one later.
         if (pathResult.Status == PathStatus.NotFound) return ENPCState.Idle;
@@ -17,12 +16,10 @@ public static class NPCWalkState
         return ENPCState.Walk;
     }
 
-    //[BurstCompile]
-    public static void EnterState(ref NPC npc, ref LocalTransform transform, ref NPCRandom npcRandom,
+    public static void EnterState(ref NPC npc, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, uint seed,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult)
     {
-        Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
-        npcRandom.random = random.NextUInt();
+        Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 8);
 
         // A goal up to 50 m away, so agents wander their part of the city and paths stay short.
         float randomX = random.NextFloat(-50f, 50f);
@@ -36,8 +33,7 @@ public static class NPCWalkState
         npc.hasTarget = false;
     }
 
-    //[BurstCompile]
-    public static void UpdateState(ref NPC npc, ref LocalTransform transform, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
+    public static void UpdateState(ref NPC npc, in LocalTransform transform, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
         if (pathResult.Status != PathStatus.Found) return;
 

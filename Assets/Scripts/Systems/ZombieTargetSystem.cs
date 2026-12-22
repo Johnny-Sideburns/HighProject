@@ -2,10 +2,17 @@ using Unity.Burst;
 using Unity.Entities;
 using Unity.Physics;
 using Unity.Physics.Systems;
+using UnityEngine;
 
-//[WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation, WorldSystemFilterFlags.ClientSimulation)]
-[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
+using Unity.NetCode;
+
+[WorldSystemFilter(
+    WorldSystemFilterFlags.ServerSimulation |
+    WorldSystemFilterFlags.ClientSimulation)]
+//[UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
+//[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
 [UpdateInGroup(typeof(AfterPhysicsSystemGroup))]
+[WithAll(typeof(Simulate))]
 partial struct ZombieTargetSystem : ISystem
 {
     [BurstCompile]
@@ -19,6 +26,7 @@ partial struct ZombieTargetSystem : ISystem
     public void OnUpdate(ref SystemState state)
     {
         var physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>();
+
 
         state.Dependency = new GetVictimJob
         {

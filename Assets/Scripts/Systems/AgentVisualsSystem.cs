@@ -2,6 +2,7 @@ using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.NetCode;
 using Unity.Transforms;
 using UnityEngine;
 
@@ -9,7 +10,11 @@ using UnityEngine;
 // - colours each agent by state (healthy, infected, zombie),
 // - widens each agent through PostTransformMatrix so it never gets narrower than a few pixels on screen.
 // PostTransformMatrix only feeds LocalToWorld for rendering; LocalTransform, physics and the simulation are unchanged.
-[UpdateInGroup(typeof(SimulationSystemGroup))]
+[WorldSystemFilter(
+    WorldSystemFilterFlags.ServerSimulation |
+    WorldSystemFilterFlags.ClientSimulation)]
+[UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
+//[UpdateInGroup(typeof(SimulationSystemGroup))]
 [UpdateBefore(typeof(TransformSystemGroup))]
 partial struct AgentVisualsSystem : ISystem
 {
@@ -32,6 +37,7 @@ partial struct AgentVisualsSystem : ISystem
             .Build(ref state);
 
         state.RequireForUpdate<BaseColor>();
+        state.RequireForUpdate<DonTDoThisFlag>();
     }
 
     // Not Burst compiled: it reads the managed main camera. The jobs it schedules are.
@@ -108,3 +114,5 @@ partial struct AgentVisualsSystem : ISystem
         }
     }
 }
+
+public struct DonTDoThisFlag : IComponentData {}

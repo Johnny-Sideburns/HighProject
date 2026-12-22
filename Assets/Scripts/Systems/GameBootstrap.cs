@@ -7,10 +7,10 @@ public class GameBootstrap : ClientServerBootstrap
     {
         Application.runInBackground = true;
         AutoConnectPort = 7979;
-        //return base.Initialize(defaultWorldName);
+        return base.Initialize(defaultWorldName);
 
         //CreateDefaultClientServerWorlds();
-        CreateLocalWorld(defaultWorldName);
-        return true;
+        //CreateLocalWorld(defaultWorldName);
+        //return true;
     }
 }

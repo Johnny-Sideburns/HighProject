@@ -1,6 +1,5 @@
 using Unity.Entities;
 using UnityEngine;
-using Unity.Physics;
 using Unity.Mathematics;
 
 public class Settings : MonoBehaviour
@@ -8,6 +7,7 @@ public class Settings : MonoBehaviour
     [SerializeField] private int _nPCCount;
     [SerializeField] private GameObject _nPCPrefab;
     [SerializeField] private int _infectedCount;
+    [SerializeField] private string _seed;
     
     class Baker : Baker<Settings>
     {
@@ -40,6 +40,12 @@ public class Settings : MonoBehaviour
                 npcPrefab = GetEntity(authoring._nPCPrefab, TransformUsageFlags.Dynamic),
                 ZombieCollider = zombieCollider
             });
+            //creating the seed
+            uint seed = authoring._seed == null? (uint) Time.time.GetHashCode() : (uint) authoring._seed.GetHashCode();
+            AddComponent(entity, new RandomSeed
+            {
+                seed = seed
+            });
         }
     }
     
@@ -51,4 +57,9 @@ public struct NPCSpawner : IComponentData
     public int infectedCount;
     public Entity npcPrefab;
     public BlobAssetReference<Unity.Physics.Collider> ZombieCollider;
+}
+
+public struct RandomSeed : IComponentData
+{
+    public uint seed;
 }

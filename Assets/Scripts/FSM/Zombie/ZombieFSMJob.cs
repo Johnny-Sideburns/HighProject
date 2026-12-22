@@ -1,20 +1,26 @@
+using HighProject.Pathfinding;
 using Unity.Entities;
 using Unity.Transforms;
 using Unity.Burst;
 using Unity.Collections;
+using Unity.NetCode;
 
+[BurstCompile]
+[WithPresent(typeof(PathRequest))]
+[WithAll(typeof(Simulate))]
 public partial struct ZombieFSMJob : IJobEntity
 {
     [ReadOnly]
     public ComponentLookup<LocalToWorld> _transformLookup;
     public ComponentLookup<Infection> _infectionLookup;
-
     public EntityCommandBuffer.ParallelWriter _ecb;
-
     public float _dt;
+    public NetworkTick _tick;
+    public uint _seed;
     
     [BurstCompile]
-    public void Execute(in LocalTransform transform, ref ZombieFSM zombieFsm, ref NPC npc, ref NPCRandom zombieRandom, ref Zombie zombie)
+    public void Execute(in LocalTransform transform, ref ZombieFSM zombieFsm, ref NPC npc, in GhostInstance ghost, ref Zombie zombie,
+        ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
         EZombieState state = zombieFsm.state;
         EZombieState nextState;
@@ -42,15 +48,15 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Roam:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieRoamState.EnterState(ref npc, in transform, ref zombieRandom);
+                    ZombieRoamState.EnterState(ref npc, in transform, in ghost, _tick, _seed, ref pathRequest, pathRequestEnabled, ref pathResult);
                     zombieFsm.initiated = true;
                     break;
                 }
                 
-                nextState = ZombieRoamState.GetNextState(in npc, in transform, in zombie);
+                nextState = ZombieRoamState.GetNextState(in npc, in transform, in zombie, in pathRequest, in pathResult);
                 if (nextState == state) 
                 {
-                    ZombieRoamState.UpdateState();
+                    ZombieRoamState.UpdateState(ref npc, in transform, ref pathResult, in waypoints);
                     break;
                 }
                 ZombieRoamState.ExitState(ref npc);
@@ -61,7 +67,7 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Idle:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieIdleState.EnterState(ref npc, ref zombieRandom);
+                    ZombieIdleState.EnterState(ref npc, in ghost, _tick, _seed);
                     zombieFsm.initiated = true;
                     break;
                 }
@@ -80,7 +86,7 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Bite:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieBiteState.EnterState(ref npc, ref zombieRandom, in zombie, _ecb);
+                    ZombieBiteState.EnterState(ref npc, in ghost, _tick, _seed, in zombie, _ecb);
                     zombieFsm.initiated = true;
                     break;
                 }
@@ -91,7 +97,7 @@ public partial struct ZombieFSMJob : IJobEntity
                     ZombieBiteState.UpdateState(ref npc, ref zombie, _dt, _infectionLookup);
                     break;
                 }
-                ZombieBiteState.ExitState(ref npc);
+                ZombieBiteState.ExitState(ref npc, ref zombie);
                 zombieFsm.state = nextState;
                 zombieFsm.initiated = false;
                 break;
@@ -108,10 +114,4 @@ public enum EZombieState : byte
     Idle = 1,
     Hunt = 2,
     Bite = 3
-}
-
-public struct ZombieFSM : IComponentData
-{
-    public EZombieState state;
-    public bool initiated;
 }

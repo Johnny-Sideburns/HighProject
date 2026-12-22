@@ -3,15 +3,18 @@ using Unity.Entities;
 using Unity.Burst;
 using Unity.Transforms;
 using Unity.Physics;
+using Unity.NetCode;
 
 [BurstCompile]
 [WithPresent(typeof(PathRequest))] // run for every NPC, not only those with an open path request
+[WithAll(typeof(Simulate))]
 public partial struct NPCFSMJob : IJobEntity
 {
     public float _dt;
-
+    public NetworkTick _tick;
+    public uint _seed;
     [BurstCompile]
-    public void Execute(ref LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, ref NPCRandom npcRandom, ref PhysicsCollider collider,
+    public void Execute(in LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, in GhostInstance ghost,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
         ENPCState state = npcFsm.state;
@@ -21,7 +24,7 @@ public partial struct NPCFSMJob : IJobEntity
             case ENPCState.Idle:
                 if (!npcFsm.initiated)
                 {
-                    NPCIdleState.EnterState(ref npc, ref npcRandom);
+                    NPCIdleState.EnterState(ref npc, in ghost, _tick, _seed);
                     npcFsm.initiated = true;
                     break;
                 }
@@ -39,15 +42,15 @@ public partial struct NPCFSMJob : IJobEntity
             case ENPCState.Walk:
                 if (!npcFsm.initiated)
                 {
-                    NPCWalkState.EnterState(ref npc, ref transform, ref npcRandom, ref pathRequest, pathRequestEnabled, ref pathResult);
+                    NPCWalkState.EnterState(ref npc, in transform, in ghost, _tick, _seed, ref pathRequest, pathRequestEnabled, ref pathResult);
                     npcFsm.initiated = true;
                     break;
                 }
 
-                nextState = NPCWalkState.GetNextState(ref transform, in pathRequest, in pathResult);
+                nextState = NPCWalkState.GetNextState(in transform, in pathRequest, in pathResult);
                 if (nextState == state)
                 {
-                    NPCWalkState.UpdateState(ref npc, ref transform, ref pathResult, in waypoints);
+                    NPCWalkState.UpdateState(ref npc, in transform, ref pathResult, in waypoints);
                     break;
                 }
                 NPCWalkState.ExitState(ref npc);
@@ -68,8 +71,3 @@ public enum ENPCState : byte
     Grappled = 2
 }
 
-public struct NPCFSM : IComponentData
-{
-    public ENPCState state;
-    public bool initiated;
-}
