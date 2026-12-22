@@ -30,7 +30,6 @@ public class NPCBaker : MonoBehaviour
                 state = ENPCState.Idle,
                 initiated = false
             });
-            AddComponent(entity, new NPCRandom());
             AddComponent(entity, new BaseColor
             {
                 color = new float4(_color.r, _color.g, _color.b, _color.a) 

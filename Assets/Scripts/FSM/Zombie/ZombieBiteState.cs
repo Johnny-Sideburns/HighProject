@@ -1,5 +1,7 @@
 using Unity.Burst;
 using Unity.Entities;
+using Unity.NetCode;
+using Unity.Mathematics;
 
 [BurstCompile]
 public static class ZombieBiteState
@@ -11,19 +13,14 @@ public static class ZombieBiteState
         return EZombieState.Bite;
     }
 
-    public static void EnterState(ref NPC npc, ref NPCRandom npcRandom, in Zombie zombie, EntityCommandBuffer.ParallelWriter _ecb)
+    public static void EnterState(ref NPC npc, in GhostInstance ghost, NetworkTick tick, uint seed, in Zombie zombie, EntityCommandBuffer.ParallelWriter _ecb)
     {
-        Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
-        npcRandom.random = random.NextUInt();
+        Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 10);
         float r = random.NextFloat(0,3);
         npc.timer = r;
+        
         if (zombie.target != Entity.Null)
         {
-            /*
-            _ecb.AddComponent(zombie.target.Index, zombie.target, new Grappled{
-                timer = r
-                });
-            */
             _ecb.SetComponentEnabled<Grappled>(zombie.target.Index, zombie.target, true);
         }
         npc.hold = true;

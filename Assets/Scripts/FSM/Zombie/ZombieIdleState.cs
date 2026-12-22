@@ -1,4 +1,6 @@
 using Unity.Burst;
+using Unity.Mathematics;
+using Unity.NetCode;
 
 [BurstCompile]
 public static class ZombieIdleState
@@ -9,10 +11,10 @@ public static class ZombieIdleState
         return EZombieState.Idle;
     }
 
-    public static void EnterState(ref NPC npc, ref NPCRandom npcRandom)
+    public static void EnterState(ref NPC npc, in GhostInstance ghost, NetworkTick tick, uint seed)
     {
-        Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
-        npcRandom.random = random.NextUInt();
+        Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 8);
+        
         npc.timer = random.NextFloat(0,4);
         npc.hasTarget = false;
     }

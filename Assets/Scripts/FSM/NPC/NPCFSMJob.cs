@@ -11,9 +11,10 @@ using Unity.NetCode;
 public partial struct NPCFSMJob : IJobEntity
 {
     public float _dt;
-
+    public NetworkTick _tick;
+    public uint _seed;
     [BurstCompile]
-    public void Execute(in LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, ref NPCRandom npcRandom,
+    public void Execute(in LocalTransform transform, ref NPCFSM npcFsm, ref NPC npc, in GhostInstance ghost,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
         ENPCState state = npcFsm.state;
@@ -23,7 +24,7 @@ public partial struct NPCFSMJob : IJobEntity
             case ENPCState.Idle:
                 if (!npcFsm.initiated)
                 {
-                    NPCIdleState.EnterState(ref npc, ref npcRandom);
+                    NPCIdleState.EnterState(ref npc, in ghost, _tick, _seed);
                     npcFsm.initiated = true;
                     break;
                 }
@@ -41,7 +42,7 @@ public partial struct NPCFSMJob : IJobEntity
             case ENPCState.Walk:
                 if (!npcFsm.initiated)
                 {
-                    NPCWalkState.EnterState(ref npc, in transform, ref npcRandom, ref pathRequest, pathRequestEnabled, ref pathResult);
+                    NPCWalkState.EnterState(ref npc, in transform, in ghost, _tick, _seed, ref pathRequest, pathRequestEnabled, ref pathResult);
                     npcFsm.initiated = true;
                     break;
                 }

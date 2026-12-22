@@ -3,6 +3,7 @@ using Unity.Burst;
 using Unity.Entities;
 using Unity.Transforms;
 using Unity.Mathematics;
+using Unity.NetCode;
 
 [BurstCompile]
 public static class NPCWalkState
@@ -15,11 +16,10 @@ public static class NPCWalkState
         return ENPCState.Walk;
     }
 
-    public static void EnterState(ref NPC npc, in LocalTransform transform, ref NPCRandom npcRandom,
+    public static void EnterState(ref NPC npc, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, uint seed,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult)
     {
-        Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
-        npcRandom.random = random.NextUInt();
+        Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 8);
 
         // A goal up to 50 m away, so agents wander their part of the city and paths stay short.
         float randomX = random.NextFloat(-50f, 50f);

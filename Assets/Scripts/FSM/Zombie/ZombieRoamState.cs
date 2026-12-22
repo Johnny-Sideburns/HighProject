@@ -3,6 +3,7 @@ using Unity.Transforms;
 using Unity.Mathematics;
 using Unity.Entities;
 using HighProject.Pathfinding;
+using Unity.NetCode;
 
 
 [BurstCompile]
@@ -12,31 +13,19 @@ public static class ZombieRoamState
     {
         if (zombie.target != Entity.Null) return EZombieState.Hunt;
         if (pathResult.Status == PathStatus.NotFound) return EZombieState.Idle;
-        //if (math.distance(transform.Position, npc.targetPosition) < 0.2f) return EZombieState.Idle;
         if (pathResult.Status == PathStatus.Found && math.distance(transform.Position.xz, pathRequest.Goal) < 0.2f) return EZombieState.Idle;
 
         return EZombieState.Roam;
     }
 
-    public static void EnterState(ref NPC npc, in LocalTransform transform, ref NPCRandom npcRandom,
+    public static void EnterState(ref NPC npc, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, uint seed,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult)
     {
-        Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
-        npcRandom.random = random.NextUInt();
+        Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 8);
         
         float randomX = random.NextFloat(-10f, 10f);
         float randomZ = random.NextFloat(-10f, 10f);
-        /*
-        randomX = transform.Position.x + randomX;
-        randomZ = transform.Position.z + randomZ;
-        npc.targetPosition = new float3(randomX, 1, randomZ);
-        
-        npc.hasTarget = true;
-
-        Unity.Mathematics.Random random = new Unity.Mathematics.Random(npcRandom.random);
-        npcRandom.random = random.NextUInt();
-        */
-
+  
         // Ask for a path to the goal; the agent waits until it arrives.
         pathRequest.Start = transform.Position.xz;
         pathRequest.Goal = transform.Position.xz + new float2(randomX, randomZ);

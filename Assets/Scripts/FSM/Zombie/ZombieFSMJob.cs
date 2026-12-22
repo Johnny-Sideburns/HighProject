@@ -3,7 +3,7 @@ using Unity.Entities;
 using Unity.Transforms;
 using Unity.Burst;
 using Unity.Collections;
-using UnityEngine;
+using Unity.NetCode;
 
 [BurstCompile]
 [WithPresent(typeof(PathRequest))]
@@ -15,9 +15,11 @@ public partial struct ZombieFSMJob : IJobEntity
     public ComponentLookup<Infection> _infectionLookup;
     public EntityCommandBuffer.ParallelWriter _ecb;
     public float _dt;
+    public NetworkTick _tick;
+    public uint _seed;
     
     [BurstCompile]
-    public void Execute(in LocalTransform transform, ref ZombieFSM zombieFsm, ref NPC npc, ref NPCRandom zombieRandom, ref Zombie zombie,
+    public void Execute(in LocalTransform transform, ref ZombieFSM zombieFsm, ref NPC npc, in GhostInstance ghost, ref Zombie zombie,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
         EZombieState state = zombieFsm.state;
@@ -46,7 +48,7 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Roam:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieRoamState.EnterState(ref npc, in transform, ref zombieRandom, ref pathRequest, pathRequestEnabled, ref pathResult);
+                    ZombieRoamState.EnterState(ref npc, in transform, in ghost, _tick, _seed, ref pathRequest, pathRequestEnabled, ref pathResult);
                     zombieFsm.initiated = true;
                     break;
                 }
@@ -65,7 +67,7 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Idle:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieIdleState.EnterState(ref npc, ref zombieRandom);
+                    ZombieIdleState.EnterState(ref npc, in ghost, _tick, _seed);
                     zombieFsm.initiated = true;
                     break;
                 }
@@ -84,7 +86,7 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Bite:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieBiteState.EnterState(ref npc, ref zombieRandom, in zombie, _ecb);
+                    ZombieBiteState.EnterState(ref npc, in ghost, _tick, _seed, in zombie, _ecb);
                     zombieFsm.initiated = true;
                     break;
                 }

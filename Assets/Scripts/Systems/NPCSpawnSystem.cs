@@ -11,26 +11,29 @@ using UnityEngine;
 [UpdateInGroup(typeof(InitializationSystemGroup))]
 partial struct NPCSpawnSystem : ISystem
 {
-    private Unity.Mathematics.Random _random;
     private Entity _spawnFlag;
     [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
-        _random = new Unity.Mathematics.Random(1234);
         _spawnFlag = state.EntityManager.CreateEntity();
         state.EntityManager.AddComponent<SpawnFlag>(_spawnFlag);
         state.RequireForUpdate<SpawnFlag>();
         state.RequireForUpdate<NPCSpawner>();
         state.RequireForUpdate<MapSingleton>();
+        state.RequireForUpdate<RandomSeed>();
+
     }
 
-    //[BurstCompile]
+    [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        Debug.Log("commencing spawning");
-        Debug.Log($"NPCSpawnSystem executing in: {state.WorldUnmanaged.Name}");
+        //Debug.Log("commencing spawning");
+        //Debug.Log($"NPCSpawnSystem executing in: {state.WorldUnmanaged.Name}");
         var npcSpawner = SystemAPI.GetSingleton<NPCSpawner>();
+        var seed = SystemAPI.GetSingleton<RandomSeed>();
         ref MapBlob map = ref SystemAPI.GetSingleton<MapSingleton>().Blob.Value;
+        var _random = new Unity.Mathematics.Random(seed.seed);
+
         float2 mapMin = map.Origin;
         float2 mapMax = map.Origin + new float2(map.Width, map.Height) * map.CellSize;
         for (int n = 0; n < npcSpawner.npcCount; n++)
@@ -44,10 +47,7 @@ partial struct NPCSpawnSystem : ISystem
             } while (!map.TryGetCell(new float2(randomX, randomZ), out int x, out int z) || !map.IsSpawnable(map.Index(x, z)));
             Entity npc = state.EntityManager.Instantiate(npcSpawner.npcPrefab);
             state.EntityManager.SetComponentData(npc, LocalTransform.FromPosition(new float3(randomX, 1f, randomZ)));
-            state.EntityManager.SetComponentData(npc, new NPCRandom
-            {
-               random = _random.NextUInt()
-            });
+          
             if (n >= npcSpawner.infectedCount) continue;
             state.EntityManager.AddComponentData(npc, new Infection
             {
@@ -55,15 +55,9 @@ partial struct NPCSpawnSystem : ISystem
                 isInfected = true
             });
         }
-        Debug.Log("finished spawning");
+        //Debug.Log("finished spawning");
         state.EntityManager.DestroyEntity(_spawnFlag);
     }
 }
 
 public struct SpawnFlag : IComponentData {}
-
-public struct NPCRandom : IComponentData
-{
-    [GhostField]
-    public uint random;
-}

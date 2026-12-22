@@ -164,9 +164,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc54711d3587abd4da22b40e6239b120, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Settings
-  _nPCCount: 2000
+  _nPCCount: 1000
   _nPCPrefab: {fileID: 1417117457922595081, guid: 3a3e8cd1cd949ef42babcef33497e553, type: 3}
   _infectedCount: 100
+  _seed: 
 --- !u!114 &975992110
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -183,7 +184,7 @@ MonoBehaviour:
   EnableLagCompensation: 0
   ServerHistorySize: 0
   ClientHistorySize: 1
-  ClientNonGhostWorldIndex: 0
+  ClientNonGhostWorldIndex: 1234
   DeepCopyDynamicColliders: 1
   DeepCopyStaticColliders: 0
 --- !u!1660057539 &9223372036854775807
