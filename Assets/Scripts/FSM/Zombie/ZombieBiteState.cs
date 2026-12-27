@@ -13,7 +13,7 @@ public static class ZombieBiteState
         return EZombieState.Bite;
     }
 
-    public static void EnterState(ref NPC npc, in GhostInstance ghost, NetworkTick tick, uint seed, in Zombie zombie, EntityCommandBuffer.ParallelWriter _ecb)
+    public static void EnterState([ChunkIndexInQuery] int sortKey, ref NPC npc, in GhostInstance ghost, NetworkTick tick, uint seed, in Zombie zombie, EntityCommandBuffer.ParallelWriter _ecb)
     {
         Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 10);
         float r = random.NextFloat(0,3);
@@ -22,6 +22,7 @@ public static class ZombieBiteState
         if (zombie.target != Entity.Null)
         {
             _ecb.SetComponentEnabled<Grappled>(zombie.target.Index, zombie.target, true);
+            //_ecb.SetComponentEnabled<Grappled>(sortKey, zombie.target, true);
         }
         npc.hold = true;
     }
@@ -33,6 +34,11 @@ public static class ZombieBiteState
         {    
             if (infectionLookup.TryGetRefRW(zombie.target, out var targetInfection))
                 {
+                    if (targetInfection.ValueRW.infection >= 20)
+                    {
+                        zombie.target = Entity.Null;
+                        return;    
+                    }
                     targetInfection.ValueRW.isInfected = true;
                     targetInfection.ValueRW.infection += 8;
                     npc.timer = -1;

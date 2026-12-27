@@ -57,4 +57,4 @@ partial struct GetSeedSystem : ISystem
     }
 }
 
-public struct GotNoSeedFlag {}
+public struct GotNoSeedFlag : IComponentData {}

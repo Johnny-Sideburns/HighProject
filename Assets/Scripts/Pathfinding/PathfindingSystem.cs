@@ -3,9 +3,14 @@ using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.NetCode;
 
 namespace HighProject.Pathfinding
 {
+    [WorldSystemFilter(
+    WorldSystemFilterFlags.ServerSimulation |
+    WorldSystemFilterFlags.ClientSimulation)]
+    [UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
     // Answers every enabled PathRequest with a grid A* search, one agent per job iteration, spread over all cores.
     [BurstCompile]
     public partial struct PathfindingSystem : ISystem
@@ -29,6 +34,7 @@ namespace HighProject.Pathfinding
 
     // Only visits entities whose PathRequest is enabled.
     [BurstCompile]
+    [WithAll(typeof(Simulate))]
     partial struct FindPathJob : IJobEntity
     {
         public BlobAssetReference<MapBlob> Map;

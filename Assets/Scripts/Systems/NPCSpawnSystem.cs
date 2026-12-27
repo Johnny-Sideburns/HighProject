@@ -34,8 +34,12 @@ partial struct NPCSpawnSystem : ISystem
         ref MapBlob map = ref SystemAPI.GetSingleton<MapSingleton>().Blob.Value;
         var _random = new Unity.Mathematics.Random(seed.seed);
 
+        /*
         float2 mapMin = map.Origin;
         float2 mapMax = map.Origin + new float2(map.Width, map.Height) * map.CellSize;
+        */
+        float2 mapMin = -50;
+        float2 mapMax = 50;
         for (int n = 0; n < npcSpawner.npcCount; n++)
         {
             // Draw positions anywhere on the map until one lands on a spawnable cell (walkable, in the main connected area).

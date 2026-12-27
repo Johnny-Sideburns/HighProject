@@ -7,7 +7,7 @@ public static class ZombieIdleState
 {
     public static EZombieState GetNextState(in NPC npc, in Zombie zombie)
     {
-        if (npc.timer <= 0) return EZombieState.Roam;
+        if (npc.timer <= 0) return EZombieState.Hunt;
         return EZombieState.Idle;
     }
 

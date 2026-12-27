@@ -12,7 +12,7 @@ public static class ZombieHuntState
     {
 
         if (math.distance(transform.Position, npc.targetPosition) <= 0.8f) return EZombieState.Bite;
-        if (zombie.target == Entity.Null) return EZombieState.Idle;
+        if (zombie.target == Entity.Null) return EZombieState.Roam;
         return EZombieState.Hunt;
     }
 

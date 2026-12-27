@@ -5,7 +5,7 @@ using Unity.NetCode;
 [WorldSystemFilter(
     WorldSystemFilterFlags.ServerSimulation |
     WorldSystemFilterFlags.ClientSimulation)]
-//[UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
+    [UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
 partial struct MovementSystem : ISystem
 {
     [BurstCompile]

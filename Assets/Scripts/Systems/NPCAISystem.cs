@@ -20,8 +20,9 @@ partial struct NPCAISystem : ISystem
     public void OnUpdate(ref SystemState state)
     {
         //Debug.Log($"NPCFsm executing in: {state.WorldUnmanaged.Name}");
-        float deltaTime = SystemAPI.Time.DeltaTime;
         NetworkTick tick = SystemAPI.GetSingleton<NetworkTime>().ServerTick;
+        //if (!tick.IsValid) return;
+        float deltaTime = SystemAPI.Time.DeltaTime;
         uint seed = SystemAPI.GetSingleton<RandomSeed>().seed;
         new NPCFSMJob{
             _tick = tick,

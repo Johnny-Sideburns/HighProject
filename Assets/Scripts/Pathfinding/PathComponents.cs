@@ -1,5 +1,6 @@
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.NetCode;
 
 namespace HighProject.Pathfinding
 {
@@ -8,8 +9,8 @@ namespace HighProject.Pathfinding
     // Positions are local metres on the map: x east, y north (the scene's x and z axes).
     public struct PathRequest : IComponentData, IEnableableComponent
     {
-        public float2 Start;
-        public float2 Goal;
+        [GhostField] public float2 Start;
+        [GhostField] public float2 Goal;
     }
 
     public enum PathStatus : byte
@@ -29,16 +30,16 @@ namespace HighProject.Pathfinding
 
     public struct PathResult : IComponentData
     {
-        public PathStatus Status;
+        [GhostField] public PathStatus Status;
 
         // Index of the waypoint the agent is walking to. Set to 0 when a path is found; the agent advances it.
-        public int NextWaypoint;
+        [GhostField] public int NextWaypoint;
     }
 
     // The found path, in walking order. The start is left out (the agent is already there) and the last
     // waypoint is exactly PathRequest.Goal.
     public struct PathWaypoint : IBufferElementData
     {
-        public float2 Position;
+        [GhostField] public float2 Position;
     }
 }

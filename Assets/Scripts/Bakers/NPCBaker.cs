@@ -79,18 +79,15 @@ public struct BaseColor : IComponentData
 [GhostEnabledBit]
 public struct Infection : IComponentData, IEnableableComponent
 {
-    [GhostField]
-    public float infection;
-    [GhostField]
-    public bool isInfected;
+    [GhostField] public float infection;
+    [GhostField] public bool isInfected;
 }
 
 [GhostEnabledBit]
 public struct Zombie : IComponentData, IEnableableComponent
 {
-    [GhostField]
-    public bool hasTarget;
-    [GhostField]
+    [GhostField] public bool hasTarget;
+    [GhostField] 
     public Entity target;
     [GhostField]
     public float biteCoolDown;
@@ -112,4 +109,10 @@ public struct NPCFSM : IComponentData, IEnableableComponent
     public ENPCState state;
     [GhostField]
     public bool initiated;
+}
+
+[GhostEnabledBit]
+public struct Grappled : IComponentData, IEnableableComponent
+{
+    [GhostField] public float timer;
 }
