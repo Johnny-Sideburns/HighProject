@@ -27,12 +27,18 @@ partial struct ZombieTargetSystem : ISystem
     {
         var physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>();
 
-
+        /*
         state.Dependency = new GetVictimJob
         {
             _physicsWorld = physicsWorld
         }.ScheduleParallel(state.Dependency);
+        */
 
+        
+        new GetVictimJob
+        {
+            _physicsWorld = physicsWorld
+        }.Schedule();
     }
 
     [BurstCompile]
