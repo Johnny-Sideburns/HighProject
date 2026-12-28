@@ -23,8 +23,8 @@ public static class ZombieRoamState
     {
         Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 8);
         
-        float randomX = random.NextFloat(-10f, 10f);
-        float randomZ = random.NextFloat(-10f, 10f);
+        float randomX = random.NextFloat(-20f, 20f);
+        float randomZ = random.NextFloat(-20f, 20f);
   
         // Ask for a path to the goal; the agent waits until it arrives.
         pathRequest.Start = transform.Position.xz;
@@ -48,9 +48,20 @@ public static class ZombieRoamState
         npc.targetPosition = new float3(waypoint.x, transform.Position.y, waypoint.y);
         npc.hasTarget = true;
     }
-
+    /*
     public static void ExitState(ref NPC npc)
     {
         npc.hasTarget = false;
+    }
+    */
+
+    public static void ExitState(
+    ref NPC npc,
+    EnabledRefRW<PathRequest> requestEnabled,
+    ref PathResult pathResult)
+    {
+        npc.hasTarget = false;
+        requestEnabled.ValueRW = false;
+        pathResult.Status = PathStatus.None;
     }
 }

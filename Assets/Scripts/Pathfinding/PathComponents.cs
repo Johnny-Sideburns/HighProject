@@ -7,6 +7,7 @@ namespace HighProject.Pathfinding
     // Ask for a path: set Start and Goal, set PathResult.Status to Pending and enable this component.
     // PathfindingSystem answers in PathResult and PathWaypoint and disables the component again.
     // Positions are local metres on the map: x east, y north (the scene's x and z axes).
+    [GhostEnabledBit]
     public struct PathRequest : IComponentData, IEnableableComponent
     {
         [GhostField] public float2 Start;

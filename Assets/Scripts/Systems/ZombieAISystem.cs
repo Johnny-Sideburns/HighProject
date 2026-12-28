@@ -8,6 +8,12 @@ using Unity.NetCode;
     WorldSystemFilterFlags.ServerSimulation |
     WorldSystemFilterFlags.ClientSimulation)]
 [UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
+
+
+/*
+[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
+[UpdateInGroup(typeof(SimulationSystemGroup))]
+*/
 partial struct ZombieAISystem : ISystem
 {
     [BurstCompile]
@@ -29,7 +35,7 @@ partial struct ZombieAISystem : ISystem
         float deltaTime = SystemAPI.Time.DeltaTime;
 
         uint seed = SystemAPI.GetSingleton<RandomSeed>().seed;
-        
+
         new ZombieFSMJob{
             _transformLookup = transformLookup,
             _infectionLookup = infectionLookup,

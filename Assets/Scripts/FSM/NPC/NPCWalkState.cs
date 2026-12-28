@@ -16,7 +16,8 @@ public static class NPCWalkState
         return ENPCState.Walk;
     }
 
-    public static void EnterState(ref NPC npc, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, uint seed,
+    public static void EnterState(ref NPC npc, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, 
+    uint seed,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult)
     {
         Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 8);
@@ -48,7 +49,6 @@ public static class NPCWalkState
         npc.hasTarget = true;
     }
 
-    //[BurstCompile]
     public static void ExitState(ref NPC npc)
     {
         npc.hasTarget = false;

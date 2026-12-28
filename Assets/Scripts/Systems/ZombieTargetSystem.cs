@@ -5,12 +5,13 @@ using Unity.Physics.Systems;
 using UnityEngine;
 
 using Unity.NetCode;
-
 [WorldSystemFilter(
     WorldSystemFilterFlags.ServerSimulation |
     WorldSystemFilterFlags.ClientSimulation)]
-//[UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
-//[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
+/*
+
+[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
+*/
 [UpdateInGroup(typeof(AfterPhysicsSystemGroup))]
 [WithAll(typeof(Simulate))]
 partial struct ZombieTargetSystem : ISystem
@@ -27,18 +28,18 @@ partial struct ZombieTargetSystem : ISystem
     {
         var physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>();
 
-        /*
         state.Dependency = new GetVictimJob
         {
             _physicsWorld = physicsWorld
         }.ScheduleParallel(state.Dependency);
-        */
 
         
+        /*
         new GetVictimJob
         {
             _physicsWorld = physicsWorld
         }.Schedule();
+        */
     }
 
     [BurstCompile]

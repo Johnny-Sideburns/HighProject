@@ -7,6 +7,11 @@ using UnityEngine;
     WorldSystemFilterFlags.ServerSimulation |
     WorldSystemFilterFlags.ClientSimulation)]
 [UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
+
+/*
+[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
+[UpdateInGroup(typeof(SimulationSystemGroup))]
+*/
 partial struct NPCAISystem : ISystem
 {
     [BurstCompile]
@@ -21,9 +26,10 @@ partial struct NPCAISystem : ISystem
     {
         //Debug.Log($"NPCFsm executing in: {state.WorldUnmanaged.Name}");
         NetworkTick tick = SystemAPI.GetSingleton<NetworkTime>().ServerTick;
-        //if (!tick.IsValid) return;
+        
         float deltaTime = SystemAPI.Time.DeltaTime;
         uint seed = SystemAPI.GetSingleton<RandomSeed>().seed;
+        
         new NPCFSMJob{
             _tick = tick,
             _dt = deltaTime,

@@ -42,7 +42,8 @@ public partial struct NPCFSMJob : IJobEntity
             case ENPCState.Walk:
                 if (!npcFsm.initiated)
                 {
-                    NPCWalkState.EnterState(ref npc, in transform, in ghost, _tick, _seed, ref pathRequest, pathRequestEnabled, ref pathResult);
+                    NPCWalkState.EnterState(ref npc, in transform, in ghost, _tick, _seed, 
+                    ref pathRequest, pathRequestEnabled, ref pathResult);
                     npcFsm.initiated = true;
                     break;
                 }

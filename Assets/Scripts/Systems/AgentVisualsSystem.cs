@@ -10,10 +10,7 @@ using UnityEngine;
 // - colours each agent by state (healthy, infected, zombie),
 // - widens each agent through PostTransformMatrix so it never gets narrower than a few pixels on screen.
 // PostTransformMatrix only feeds LocalToWorld for rendering; LocalTransform, physics and the simulation are unchanged.
-[WorldSystemFilter(
-    WorldSystemFilterFlags.ServerSimulation |
-    WorldSystemFilterFlags.ClientSimulation)]
-[UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
+
 //[UpdateInGroup(typeof(SimulationSystemGroup))]
 [UpdateBefore(typeof(TransformSystemGroup))]
 partial struct AgentVisualsSystem : ISystem

@@ -11,6 +11,11 @@ namespace HighProject.Pathfinding
     WorldSystemFilterFlags.ServerSimulation |
     WorldSystemFilterFlags.ClientSimulation)]
     [UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
+
+    /*
+    [WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
+    [UpdateInGroup(typeof(SimulationSystemGroup))]
+    */
     // Answers every enabled PathRequest with a grid A* search, one agent per job iteration, spread over all cores.
     [BurstCompile]
     public partial struct PathfindingSystem : ISystem

@@ -8,21 +8,27 @@ public static class ZombieBiteState
 {
     public static EZombieState GetNextState(in NPC npc, in Zombie zombie)
     {
-        if (npc.timer <= 0) return EZombieState.Roam;
-        if (zombie.target == Entity.Null) return EZombieState.Roam;
+        if (npc.timer <= 0) return EZombieState.Idle;
+        if (zombie.target == Entity.Null) return EZombieState.Idle;
         return EZombieState.Bite;
     }
 
     public static void EnterState([ChunkIndexInQuery] int sortKey, ref NPC npc, in GhostInstance ghost, NetworkTick tick, uint seed, in Zombie zombie, EntityCommandBuffer.ParallelWriter _ecb)
     {
+
         Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 10);
         float r = random.NextFloat(0,3);
         npc.timer = r;
         
         if (zombie.target != Entity.Null)
         {
-            _ecb.SetComponentEnabled<Grappled>(zombie.target.Index, zombie.target, true);
-            //_ecb.SetComponentEnabled<Grappled>(sortKey, zombie.target, true);
+            //_ecb.SetComponentEnabled<Grappled>(zombie.target.Index, zombie.target, true);
+            _ecb.SetComponent(sortKey, zombie.target, new Grappled
+            {
+                timer = r
+            });
+            _ecb.SetComponentEnabled<Grappled>(sortKey, zombie.target, true);
+            
         }
         npc.hold = true;
     }
