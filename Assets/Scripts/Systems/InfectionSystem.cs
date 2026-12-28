@@ -6,7 +6,11 @@ using Unity.NetCode;
     WorldSystemFilterFlags.ServerSimulation |
     WorldSystemFilterFlags.ClientSimulation)]
 [UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
-//[UpdateInGroup(typeof(SimulationSystemGroup))]
+
+/*
+[WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
+[UpdateInGroup(typeof(SimulationSystemGroup))]
+*/
 partial struct InfectionSystem : ISystem
 {
     [BurstCompile]

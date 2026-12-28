@@ -5,6 +5,7 @@ using Unity.Burst;
 
 [BurstCompile]
 [WithNone(typeof(Grappled))]
+[WithAll(typeof(Simulate))]
 public partial struct MovementJob : IJobEntity
 {
     public float _dt;

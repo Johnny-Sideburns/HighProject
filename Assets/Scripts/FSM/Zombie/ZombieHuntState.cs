@@ -3,7 +3,6 @@ using Unity.Transforms;
 using Unity.Mathematics;
 using Unity.Entities;
 
-using UnityEngine;
 
 [BurstCompile]
 public static class ZombieHuntState
@@ -11,15 +10,24 @@ public static class ZombieHuntState
     public static EZombieState GetNextState(in NPC npc, in LocalTransform transform, in Zombie zombie)
     {
 
+        if (zombie.target == Entity.Null) return EZombieState.Roam;
         if (math.distance(transform.Position, npc.targetPosition) <= 0.8f) return EZombieState.Bite;
-        if (zombie.target == Entity.Null) return EZombieState.Idle;
         return EZombieState.Hunt;
     }
 
-    public static void EnterState(ref NPC npc)
+    public static void EnterState(ref NPC npc, ref Zombie zombie, in LocalTransform transform, ComponentLookup<LocalToWorld> transformLookup)
     {
-        npc.isRunning = true;
         npc.hasTarget = true;
+        //update Target position
+        if (transformLookup.TryGetComponent(zombie.target, out var targetTransform))
+            {
+                float3 targetPosition = targetTransform.Position;
+                npc.targetPosition = targetPosition;
+            }
+        else
+        {
+            zombie.target = Entity.Null;
+        }
     }
 
     public static void UpdateState(ref NPC npc, ref Zombie zombie, in LocalTransform transform, ComponentLookup<LocalToWorld> transformLookup)

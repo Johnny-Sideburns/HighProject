@@ -13,6 +13,7 @@ public static class NPCIdleState
 
     public static void EnterState(ref NPC npc, in GhostInstance ghost, NetworkTick tick, uint seed)
     {
+        
         Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 8);
         npc.timer = 4 + random.NextFloat(0,3);
     }

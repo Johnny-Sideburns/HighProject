@@ -6,6 +6,7 @@ using UnityEngine;
 using Unity.Burst;
 
 [BurstCompile]
+[WithAll(typeof(Simulate))]
 public partial struct GetVictimJob : IJobEntity
 {
     [ReadOnly]
@@ -15,6 +16,7 @@ public partial struct GetVictimJob : IJobEntity
         
         //TODO:
         //something to stop this from running for efficiency
+        //if (zombie.target != Entity.Null) return;
         var input = new PointDistanceInput
         {
             Position = transform.Position,
