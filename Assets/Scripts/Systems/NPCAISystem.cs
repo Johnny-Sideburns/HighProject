@@ -4,9 +4,8 @@ using Unity.Entities;
 using Unity.NetCode;
 using UnityEngine;
 
-[WorldSystemFilter(
-    WorldSystemFilterFlags.ServerSimulation |
-    WorldSystemFilterFlags.ClientSimulation)]
+// Only the server simulates agents; clients interpolate them.
+[WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
 [UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
 
 /*

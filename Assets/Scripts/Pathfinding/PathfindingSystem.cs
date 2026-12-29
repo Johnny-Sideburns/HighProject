@@ -9,8 +9,8 @@ using Unity.NetCode;
 namespace HighProject.Pathfinding
 {
     [WorldSystemFilter(
-    WorldSystemFilterFlags.ServerSimulation |
-    WorldSystemFilterFlags.ClientSimulation)]
+    WorldSystemFilterFlags.ServerSimulation //| WorldSystemFilterFlags.ClientSimulation
+    )]
     [UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
 
     /*

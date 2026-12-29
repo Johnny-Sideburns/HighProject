@@ -5,9 +5,8 @@ using Unity.Transforms;
 
 using Unity.NetCode;
 
-[WorldSystemFilter(
-    WorldSystemFilterFlags.ServerSimulation |
-    WorldSystemFilterFlags.ClientSimulation)]
+// Only the server simulates agents; clients interpolate them.
+[WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
 [UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
 
 
