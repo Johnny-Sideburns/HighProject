@@ -1,4 +1,5 @@
 using HighProject.Map;
+using HighProject.Simulation;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -20,7 +21,7 @@ partial struct NPCSpawnSystem : ISystem
         state.RequireForUpdate<SpawnFlag>();
         state.RequireForUpdate<NPCSpawner>();
         state.RequireForUpdate<MapSingleton>();
-        state.RequireForUpdate<RandomSeed>();
+        state.RequireForUpdate<SimulationConfig>();
 
     }
 
@@ -30,17 +31,22 @@ partial struct NPCSpawnSystem : ISystem
         //Debug.Log("commencing spawning");
         //Debug.Log($"NPCSpawnSystem executing in: {state.WorldUnmanaged.Name}");
         var npcSpawner = SystemAPI.GetSingleton<NPCSpawner>();
-        var seed = SystemAPI.GetSingleton<RandomSeed>();
+        var config = SystemAPI.GetSingleton<SimulationConfig>();
         ref MapBlob map = ref SystemAPI.GetSingleton<MapSingleton>().Blob.Value;
-        var _random = new Unity.Mathematics.Random(seed.seed);
+        var _random = new Unity.Mathematics.Random(config.RandomSeed);
 
-        /*
+        // The server sends this seed to the clients (GoInGameServerSystem).
+        state.EntityManager.CreateSingleton(new RandomSeed { seed = config.RandomSeed });
+
         float2 mapMin = map.Origin;
         float2 mapMax = map.Origin + new float2(map.Width, map.Height) * map.CellSize;
-        */
-        float2 mapMin = -50;
-        float2 mapMax = 50;
-        for (int n = 0; n < npcSpawner.npcCount; n++)
+        if (config.SpawnAreaSize > 0f)
+        {
+            mapMin = -config.SpawnAreaSize * 0.5f;
+            mapMax = config.SpawnAreaSize * 0.5f;
+        }
+
+        for (int n = 0; n < config.AgentCount; n++)
         {
             // Draw positions anywhere on the map until one lands on a spawnable cell (walkable, in the main connected area).
             float randomX, randomZ;
@@ -52,7 +58,7 @@ partial struct NPCSpawnSystem : ISystem
             Entity npc = state.EntityManager.Instantiate(npcSpawner.npcPrefab);
             state.EntityManager.SetComponentData(npc, LocalTransform.FromPosition(new float3(randomX, 1f, randomZ)));
           
-            if (n >= npcSpawner.infectedCount) continue;
+            if (n >= config.InfectedCount) continue;
             state.EntityManager.AddComponentData(npc, new Infection
             {
                 infection = 15f,

@@ -1,0 +1,7 @@
+{
+    "agentCount": 200,
+    "infectedCount": 1,
+    "randomSeed": 1234,
+    "spawnAreaSize": 100.0,
+    "jobMode": "ScheduleParallel"
+}
