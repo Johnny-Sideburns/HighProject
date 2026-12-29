@@ -51,7 +51,5 @@ public static class ZombieHuntState
     {
         npc.hasTarget = false;
         npc.isRunning = false;
-        zombie.target = Entity.Null;
-
     }
 }

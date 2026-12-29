@@ -22,7 +22,6 @@ public static class ZombieBiteState
         
         if (zombie.target != Entity.Null)
         {
-            //_ecb.SetComponentEnabled<Grappled>(zombie.target.Index, zombie.target, true);
             _ecb.SetComponent(sortKey, zombie.target, new Grappled
             {
                 timer = r
@@ -47,7 +46,8 @@ public static class ZombieBiteState
                     }
                     targetInfection.ValueRW.isInfected = true;
                     targetInfection.ValueRW.infection += 8;
-                    npc.timer = -1;
+                    zombie.target = Entity.Null;
+
                 }
             else
             {

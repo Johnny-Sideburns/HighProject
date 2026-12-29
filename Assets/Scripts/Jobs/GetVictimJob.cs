@@ -7,16 +7,18 @@ using Unity.Burst;
 
 [BurstCompile]
 [WithAll(typeof(Simulate))]
+[WithAll(typeof(TargetAquisition))]
 public partial struct GetVictimJob : IJobEntity
 {
     [ReadOnly]
     public PhysicsWorldSingleton _physicsWorld;
-    public void Execute(in LocalTransform transform, ref Zombie zombie)
+    public EntityCommandBuffer.ParallelWriter _ecb;
+
+    public void Execute([ChunkIndexInQuery] int sortKey, in LocalTransform transform, in Entity entity, ref Zombie zombie)
     {
         
         //TODO:
         //something to stop this from running for efficiency
-        //if (zombie.target != Entity.Null) return;
         var input = new PointDistanceInput
         {
             Position = transform.Position,
@@ -33,6 +35,8 @@ public partial struct GetVictimJob : IJobEntity
             input, out DistanceHit hit))
         {
             zombie.target = hit.Entity;
+            _ecb.SetComponentEnabled<TargetAquisition>(sortKey, entity, false);
+
             return;
         }
 

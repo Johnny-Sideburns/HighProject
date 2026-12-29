@@ -51,9 +51,11 @@ public class NPCBaker : MonoBehaviour
                 initiated = false
             });
             AddComponent(entity, new Grappled());
+            AddComponent(entity, new TargetAquisition());
             SetComponentEnabled<Zombie>(entity, false);
             SetComponentEnabled<Grappled>(entity, false);
             SetComponentEnabled<ZombieFSM>(entity, false);
+            SetComponentEnabled<TargetAquisition>(entity, false);
         }
     }
 }
@@ -116,3 +118,6 @@ public struct Grappled : IComponentData, IEnableableComponent
 {
     [GhostField] public float timer;
 }
+
+[GhostEnabledBit]
+public struct TargetAquisition : IComponentData, IEnableableComponent {}

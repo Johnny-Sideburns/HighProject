@@ -36,7 +36,7 @@ public partial struct InfectionJob : IJobEntity
             });
             */
             _ecb.SetComponentEnabled<NPCFSM>(sortKey, entity, false);
-            //_ecb.SetComponentEnabled<Infection>(sortKey, entity, false);
+            _ecb.SetComponentEnabled<Infection>(sortKey, entity, false);
             _ecb.SetComponentEnabled<ZombieFSM>(sortKey, entity, true);
             _ecb.SetComponentEnabled<Zombie>(sortKey, entity, true);
             baseColor.color = new float4(0f,1f,0f,1f);    

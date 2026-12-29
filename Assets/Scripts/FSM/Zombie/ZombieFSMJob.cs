@@ -19,7 +19,7 @@ public partial struct ZombieFSMJob : IJobEntity
     public uint _seed;
     
     [BurstCompile]
-    public void Execute([ChunkIndexInQuery] int sortKey, in LocalTransform transform, ref ZombieFSM zombieFsm, ref NPC npc, ref Zombie zombie, in GhostInstance ghost,
+    public void Execute([ChunkIndexInQuery] int sortKey, in Entity entity, in LocalTransform transform, ref ZombieFSM zombieFsm, ref NPC npc, ref Zombie zombie, in GhostInstance ghost,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
         EZombieState state = zombieFsm.state;
@@ -48,7 +48,7 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Roam:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieRoamState.EnterState(ref npc, in transform, in ghost, _tick, _seed, 
+                    ZombieRoamState.EnterState(in entity, sortKey, ref npc, in transform, in ghost, _tick, _seed, _ecb,
                     ref pathRequest, pathRequestEnabled, ref pathResult);
                     zombieFsm.initiated = true;
                     break;

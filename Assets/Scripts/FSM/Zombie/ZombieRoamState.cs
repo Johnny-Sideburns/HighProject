@@ -18,9 +18,10 @@ public static class ZombieRoamState
         return EZombieState.Roam;
     }
 
-    public static void EnterState(ref NPC npc, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, uint seed,
+    public static void EnterState(in Entity entity, int sortKey, ref NPC npc, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, uint seed, EntityCommandBuffer.ParallelWriter ecb,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult)
     {
+        ecb.SetComponentEnabled<TargetAquisition>(sortKey, entity, true);
         Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 8);
         
         float randomX = random.NextFloat(-20f, 20f);
@@ -32,6 +33,7 @@ public static class ZombieRoamState
         pathResult.Status = PathStatus.Pending;
         pathRequestEnabled.ValueRW = true;
         npc.hasTarget = false;
+
     }
 
     public static void UpdateState(ref NPC npc, in LocalTransform transform, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
@@ -48,12 +50,6 @@ public static class ZombieRoamState
         npc.targetPosition = new float3(waypoint.x, transform.Position.y, waypoint.y);
         npc.hasTarget = true;
     }
-    /*
-    public static void ExitState(ref NPC npc)
-    {
-        npc.hasTarget = false;
-    }
-    */
 
     public static void ExitState(
     ref NPC npc,
