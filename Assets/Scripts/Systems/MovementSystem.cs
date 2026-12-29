@@ -1,3 +1,4 @@
+using HighProject.Simulation;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.NetCode;
@@ -16,6 +17,7 @@ partial struct MovementSystem : ISystem
     [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
+        state.RequireForUpdate<SimulationConfig>();
         state.RequireForUpdate<NPC>();
     }
 
@@ -26,15 +28,32 @@ partial struct MovementSystem : ISystem
 
         float deltaTime = SystemAPI.Time.DeltaTime;
 
-        new GrappleJob
+        var grappleJob = new GrappleJob
         {
             _ecb = ecbParallel,
             _dt = deltaTime
-        }.ScheduleParallel();
-        
-        new MovementJob{
+        };
+
+        var movementJob = new MovementJob{
             _dt = deltaTime,
-        }.ScheduleParallel();
+        };
+
+        switch (SystemAPI.GetSingleton<SimulationConfig>().JobMode)
+        {
+            case JobMode.Run:
+                state.CompleteDependency();
+                grappleJob.Run();
+                movementJob.Run();
+                break;
+            case JobMode.Schedule:
+                grappleJob.Schedule();
+                movementJob.Schedule();
+                break;
+            default:
+                grappleJob.ScheduleParallel();
+                movementJob.ScheduleParallel();
+                break;
+        }
     }
 
     [BurstCompile]

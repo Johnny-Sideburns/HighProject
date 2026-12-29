@@ -1,3 +1,4 @@
+using HighProject.Simulation;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.NetCode;
@@ -16,6 +17,7 @@ partial struct InfectionSystem : ISystem
     [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
+        state.RequireForUpdate<SimulationConfig>();
         state.RequireForUpdate<NPCFSM>();
     }
 
@@ -27,12 +29,26 @@ partial struct InfectionSystem : ISystem
 
         float deltaTime = SystemAPI.Time.DeltaTime;
 
-        new InfectionJob{
+        var job = new InfectionJob{
             _ecb = ecbParallel,
             _dt = deltaTime,
             _zombieCollider = zombieCollider
 
-        }.ScheduleParallel();
+        };
+
+        switch (SystemAPI.GetSingleton<SimulationConfig>().JobMode)
+        {
+            case JobMode.Run:
+                state.CompleteDependency();
+                job.Run();
+                break;
+            case JobMode.Schedule:
+                job.Schedule();
+                break;
+            default:
+                job.ScheduleParallel();
+                break;
+        }
     }
 
     [BurstCompile]

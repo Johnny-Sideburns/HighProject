@@ -1,4 +1,5 @@
 using HighProject.Map;
+using HighProject.Simulation;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -16,7 +17,8 @@ namespace HighProject.Pathfinding
     [WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     */
-    // Answers every enabled PathRequest with a grid A* search, one agent per job iteration, spread over all cores.
+    // Answers every enabled PathRequest with a grid A* search, one agent per job iteration.
+    // The job mode in simulation.json decides whether it is spread over all cores.
     [BurstCompile]
     public partial struct PathfindingSystem : ISystem
     {
@@ -30,10 +32,26 @@ namespace HighProject.Pathfinding
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            new FindPathJob
+            var job = new FindPathJob
             {
                 Map = SystemAPI.GetSingleton<MapSingleton>().Blob
-            }.ScheduleParallel();
+            };
+
+            // Without a config the mode is ScheduleParallel, the default value.
+            SystemAPI.TryGetSingleton(out SimulationConfig config);
+            switch (config.JobMode)
+            {
+                case JobMode.Run:
+                    state.CompleteDependency();
+                    job.Run();
+                    break;
+                case JobMode.Schedule:
+                    job.Schedule();
+                    break;
+                default:
+                    job.ScheduleParallel();
+                    break;
+            }
         }
     }
 

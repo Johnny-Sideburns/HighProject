@@ -3,6 +3,7 @@
     "rootNamespace": "HighProject.Pathfinding",
     "references": [
         "HighProject.Map",
+        "HighProject.Simulation",
         "Unity.Entities",
         "Unity.Entities.Hybrid",
         "Unity.Collections",

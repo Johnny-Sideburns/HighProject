@@ -1,3 +1,4 @@
+using HighProject.Simulation;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Physics;
@@ -19,6 +20,7 @@ partial struct ZombieTargetSystem : ISystem
     [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
+        state.RequireForUpdate<SimulationConfig>();
         state.RequireForUpdate<ZombieFSM>();
         state.RequireForUpdate<NPCFSM>();
     }
@@ -28,18 +30,24 @@ partial struct ZombieTargetSystem : ISystem
     {
         var physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>();
 
-        state.Dependency = new GetVictimJob
+        var job = new GetVictimJob
         {
             _physicsWorld = physicsWorld
-        }.ScheduleParallel(state.Dependency);
+        };
 
-        
-        /*
-        new GetVictimJob
+        switch (SystemAPI.GetSingleton<SimulationConfig>().JobMode)
         {
-            _physicsWorld = physicsWorld
-        }.Schedule();
-        */
+            case JobMode.Run:
+                state.CompleteDependency();
+                job.Run();
+                break;
+            case JobMode.Schedule:
+                job.Schedule();
+                break;
+            default:
+                job.ScheduleParallel();
+                break;
+        }
     }
 
     [BurstCompile]

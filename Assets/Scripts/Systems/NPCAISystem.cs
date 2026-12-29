@@ -1,3 +1,4 @@
+using HighProject.Simulation;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.NetCode;
@@ -17,6 +18,7 @@ partial struct NPCAISystem : ISystem
     [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
+        state.RequireForUpdate<SimulationConfig>();
         state.RequireForUpdate<NPCFSM>();
         state.RequireForUpdate<RandomSeed>();
     }
@@ -30,11 +32,25 @@ partial struct NPCAISystem : ISystem
         float deltaTime = SystemAPI.Time.DeltaTime;
         uint seed = SystemAPI.GetSingleton<RandomSeed>().seed;
         
-        new NPCFSMJob{
+        var job = new NPCFSMJob{
             _tick = tick,
             _dt = deltaTime,
             _seed = seed
-        }.ScheduleParallel();
+        };
+
+        switch (SystemAPI.GetSingleton<SimulationConfig>().JobMode)
+        {
+            case JobMode.Run:
+                state.CompleteDependency();
+                job.Run();
+                break;
+            case JobMode.Schedule:
+                job.Schedule();
+                break;
+            default:
+                job.ScheduleParallel();
+                break;
+        }
     }
 
     [BurstCompile]
