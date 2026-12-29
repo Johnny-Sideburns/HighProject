@@ -62,5 +62,6 @@ public static class ZombieBiteState
         npc.timer = 0;
         npc.hold = false;
         zombie.target = Entity.Null;
+        zombie.hasTarget = false;
     }
 }

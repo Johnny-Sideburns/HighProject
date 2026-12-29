@@ -28,9 +28,9 @@ partial struct ZombieAISystem : ISystem
     public void OnUpdate(ref SystemState state)
     {
         NetworkTick tick = SystemAPI.GetSingleton<NetworkTime>().ServerTick;
-        var transformLookup = SystemAPI.GetComponentLookup<LocalToWorld>(true);
+        var transformLookup = SystemAPI.GetComponentLookup<LocalTransform>(true);
         var infectionLookup = SystemAPI.GetComponentLookup<Infection>(false);
-        var ecbParallel = SystemAPI.GetSingleton<BeginSimulationEntityCommandBufferSystem .Singleton>().CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
+        var ecbParallel = SystemAPI.GetSingleton<BeginSimulationEntityCommandBufferSystem.Singleton>().CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
         float deltaTime = SystemAPI.Time.DeltaTime;
 
         uint seed = SystemAPI.GetSingleton<RandomSeed>().seed;

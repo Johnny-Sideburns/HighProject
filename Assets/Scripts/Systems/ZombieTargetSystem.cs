@@ -27,16 +27,14 @@ partial struct ZombieTargetSystem : ISystem
     public void OnUpdate(ref SystemState state)
     {
         var physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>();
-        var ecbParallel = SystemAPI.GetSingleton<BeginSimulationEntityCommandBufferSystem .Singleton>().CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
 
         state.Dependency = new GetVictimJob
         {
             _physicsWorld = physicsWorld,
-            _ecb = ecbParallel
         }.ScheduleParallel(state.Dependency);
 
-        
         /*
+        
         new GetVictimJob
         {
             _physicsWorld = physicsWorld

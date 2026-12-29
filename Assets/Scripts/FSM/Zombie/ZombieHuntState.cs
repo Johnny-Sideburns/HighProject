@@ -15,7 +15,7 @@ public static class ZombieHuntState
         return EZombieState.Hunt;
     }
 
-    public static void EnterState(ref NPC npc, ref Zombie zombie, in LocalTransform transform, ComponentLookup<LocalToWorld> transformLookup)
+    public static void EnterState(ref NPC npc, ref Zombie zombie, in LocalTransform transform, ComponentLookup<LocalTransform> transformLookup)
     {
         npc.hasTarget = true;
         //update Target position
@@ -30,7 +30,7 @@ public static class ZombieHuntState
         }
     }
 
-    public static void UpdateState(ref NPC npc, ref Zombie zombie, in LocalTransform transform, ComponentLookup<LocalToWorld> transformLookup)
+    public static void UpdateState(ref NPC npc, ref Zombie zombie, in LocalTransform transform, ComponentLookup<LocalTransform> transformLookup)
     {
         //update Target position
        if (transformLookup.TryGetComponent(zombie.target, out var targetTransform))

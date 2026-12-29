@@ -12,9 +12,8 @@ public partial struct GetVictimJob : IJobEntity
 {
     [ReadOnly]
     public PhysicsWorldSingleton _physicsWorld;
-    public EntityCommandBuffer.ParallelWriter _ecb;
 
-    public void Execute([ChunkIndexInQuery] int sortKey, in LocalTransform transform, in Entity entity, ref Zombie zombie)
+    public void Execute([ChunkIndexInQuery] int sortKey, in LocalTransform transform, in Entity entity, ref Zombie zombie, EnabledRefRW<TargetAquisition> targetAquisition)
     {
         
         //TODO:
@@ -35,8 +34,7 @@ public partial struct GetVictimJob : IJobEntity
             input, out DistanceHit hit))
         {
             zombie.target = hit.Entity;
-            _ecb.SetComponentEnabled<TargetAquisition>(sortKey, entity, false);
-
+            targetAquisition.ValueRW = false;
             return;
         }
 

@@ -11,7 +11,7 @@ using Unity.NetCode;
 public partial struct ZombieFSMJob : IJobEntity
 {
     [ReadOnly]
-    public ComponentLookup<LocalToWorld> _transformLookup;
+    public ComponentLookup<LocalTransform> _transformLookup;
     public ComponentLookup<Infection> _infectionLookup;
     public EntityCommandBuffer.ParallelWriter _ecb;
     public float _dt;
