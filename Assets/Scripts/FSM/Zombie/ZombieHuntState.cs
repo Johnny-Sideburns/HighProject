@@ -4,7 +4,7 @@ using Unity.Mathematics;
 using Unity.Entities;
 using UnityEngine;
 
-//[BurstCompile]
+[BurstCompile]
 public static class ZombieHuntState
 {
     public static EZombieState GetNextState(in NPC npc, in LocalTransform transform, in Zombie zombie)
@@ -26,7 +26,6 @@ public static class ZombieHuntState
         }
         else
         {   
-            Debug.Log("lost target");
             zombie.target = Entity.Null;
         }
     }
