@@ -14,9 +14,10 @@ public partial struct InfectionJob : IJobEntity
     public BlobAssetReference<Collider> _zombieCollider;
 
     [BurstCompile]
-    public void Execute([ChunkIndexInQuery] int sortKey, Entity entity, ref Infection infection, ref BaseColor baseColor, ref PhysicsCollider collider)
+    public void Execute([ChunkIndexInQuery] int sortKey, Entity entity, ref Infection infection, ref AgentState agentState, ref PhysicsCollider collider)
     {
         if (!infection.isInfected) return;
+        agentState.Value = EAgentState.Infected;
         infection.infection += _dt;
         if (infection.infection >= 20)
         {
@@ -39,7 +40,7 @@ public partial struct InfectionJob : IJobEntity
             //_ecb.SetComponentEnabled<Infection>(sortKey, entity, false);
             _ecb.SetComponentEnabled<ZombieFSM>(sortKey, entity, true);
             _ecb.SetComponentEnabled<Zombie>(sortKey, entity, true);
-            baseColor.color = new float4(0f,1f,0f,1f);    
+            agentState.Value = EAgentState.Zombie;
             collider.Value = _zombieCollider;
         }
     }

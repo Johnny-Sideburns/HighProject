@@ -7,11 +7,11 @@ namespace HighProject.Pathfinding
     // Ask for a path: set Start and Goal, set PathResult.Status to Pending and enable this component.
     // PathfindingSystem answers in PathResult and PathWaypoint and disables the component again.
     // Positions are local metres on the map: x east, y north (the scene's x and z axes).
-    [GhostEnabledBit]
+    [GhostComponent(PrefabType = GhostPrefabType.Server)]
     public struct PathRequest : IComponentData, IEnableableComponent
     {
-        [GhostField] public float2 Start;
-        [GhostField] public float2 Goal;
+        public float2 Start;
+        public float2 Goal;
     }
 
     public enum PathStatus : byte
@@ -29,18 +29,20 @@ namespace HighProject.Pathfinding
         NotFound = 3
     }
 
+    [GhostComponent(PrefabType = GhostPrefabType.Server)]
     public struct PathResult : IComponentData
     {
-        [GhostField] public PathStatus Status;
+        public PathStatus Status;
 
         // Index of the waypoint the agent is walking to. Set to 0 when a path is found; the agent advances it.
-        [GhostField] public int NextWaypoint;
+        public int NextWaypoint;
     }
 
     // The found path, in walking order. The start is left out (the agent is already there) and the last
     // waypoint is exactly PathRequest.Goal.
+    [GhostComponent(PrefabType = GhostPrefabType.Server)]
     public struct PathWaypoint : IBufferElementData
     {
-        [GhostField] public float2 Position;
+        public float2 Position;
     }
 }

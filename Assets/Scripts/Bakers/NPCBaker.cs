@@ -34,6 +34,7 @@ public class NPCBaker : MonoBehaviour
             {
                 color = new float4(_color.r, _color.g, _color.b, _color.a) 
             });
+            AddComponent(entity, new AgentState { Value = EAgentState.Human });
             AddComponent(entity, new Infection
             {
                 infection = 0,
@@ -58,61 +59,54 @@ public class NPCBaker : MonoBehaviour
     }
 }
 
-[GhostEnabledBit]
+[GhostComponent(PrefabType = GhostPrefabType.Server)]
 public struct NPC : IComponentData, IEnableableComponent
 {
-    [GhostField] public float speed;
-    [GhostField] public float timer;
-    [GhostField] public bool hasTarget;
-    [GhostField] public float3 targetPosition;
-    [GhostField] public bool isRunning;
-    [GhostField] public bool hold;
+    public float speed;
+    public float timer;
+    public bool hasTarget;
+    public float3 targetPosition;
+    public bool isRunning;
+    public bool hold;
 }
 
 [MaterialProperty("_BaseColor")]
 public struct BaseColor : IComponentData
 {
-    [GhostField]
     public float4 color;
 }
 
-[GhostEnabledBit]
+[GhostComponent(PrefabType = GhostPrefabType.Server)]
 public struct Infection : IComponentData, IEnableableComponent
 {
-    [GhostField] public float infection;
-    [GhostField] public bool isInfected;
+    public float infection;
+    public bool isInfected;
 }
 
-[GhostEnabledBit]
+[GhostComponent(PrefabType = GhostPrefabType.Server)]
 public struct Zombie : IComponentData, IEnableableComponent
 {
-    [GhostField] public bool hasTarget;
-    [GhostField] 
+    public bool hasTarget;
     public Entity target;
-    [GhostField]
     public float biteCoolDown;
 }
 
-[GhostEnabledBit]
+[GhostComponent(PrefabType = GhostPrefabType.Server)]
 public struct ZombieFSM : IComponentData, IEnableableComponent
 {
-    [GhostField]
     public EZombieState state;
-    [GhostField]
     public bool initiated;
 }
 
-[GhostEnabledBit]
+[GhostComponent(PrefabType = GhostPrefabType.Server)]
 public struct NPCFSM : IComponentData, IEnableableComponent
 {
-    [GhostField]
     public ENPCState state;
-    [GhostField]
     public bool initiated;
 }
 
-[GhostEnabledBit]
+[GhostComponent(PrefabType = GhostPrefabType.Server)]
 public struct Grappled : IComponentData, IEnableableComponent
 {
-    [GhostField] public float timer;
+    public float timer;
 }
