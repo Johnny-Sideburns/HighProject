@@ -11,7 +11,7 @@ using Unity.NetCode;
 public partial struct ZombieFSMJob : IJobEntity
 {
     [ReadOnly]
-    public ComponentLookup<LocalToWorld> _transformLookup;
+    public ComponentLookup<LocalTransform> _transformLookup;
     public ComponentLookup<Infection> _infectionLookup;
     public EntityCommandBuffer.ParallelWriter _ecb;
     public float _dt;
@@ -19,7 +19,7 @@ public partial struct ZombieFSMJob : IJobEntity
     public uint _seed;
     
     [BurstCompile]
-    public void Execute([ChunkIndexInQuery] int sortKey, in LocalTransform transform, ref ZombieFSM zombieFsm, ref NPC npc, ref Zombie zombie, in GhostInstance ghost,
+    public void Execute([ChunkIndexInQuery] int sortKey, in Entity entity,in LocalTransform transform, ref ZombieFSM zombieFsm, ref NPC npc, ref Zombie zombie, in GhostInstance ghost,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
         EZombieState state = zombieFsm.state;
@@ -29,7 +29,7 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Hunt:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieHuntState.EnterState(ref npc, ref zombie, in transform,_transformLookup);
+                    ZombieHuntState.EnterState(ref npc, ref zombie,_transformLookup);
                     zombieFsm.initiated = true;
                     break;
                 }
@@ -48,13 +48,13 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Roam:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieRoamState.EnterState(ref npc, in transform, in ghost, _tick, _seed, 
+                    ZombieRoamState.EnterState(sortKey, in entity, ref npc, ref zombie, in transform, in ghost, _tick, _seed, _ecb,
                     ref pathRequest, pathRequestEnabled, ref pathResult);
                     zombieFsm.initiated = true;
                     break;
                 }
                 
-                nextState = ZombieRoamState.GetNextState(in npc, in transform, in zombie, in pathRequest, in pathResult);
+                nextState = ZombieRoamState.GetNextState(in transform, in zombie, in pathRequest, in pathResult);
                 if (nextState == state) 
                 {
                     ZombieRoamState.UpdateState(ref npc, in transform, ref pathResult, in waypoints);

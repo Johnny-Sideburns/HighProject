@@ -15,17 +15,16 @@ public static class ZombieBiteState
 
     public static void EnterState([ChunkIndexInQuery] int sortKey, ref NPC npc, in GhostInstance ghost, NetworkTick tick, uint seed, in Zombie zombie, EntityCommandBuffer.ParallelWriter _ecb)
     {
-
+        //when entering the bite state a zombie will enable grappled on zombie.target, stop it's own movement npc.hold and start a bite timer.
         Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 10);
         float r = random.NextFloat(0,3);
         npc.timer = r;
         
         if (zombie.target != Entity.Null)
         {
-            //_ecb.SetComponentEnabled<Grappled>(zombie.target.Index, zombie.target, true);
             _ecb.SetComponent(sortKey, zombie.target, new Grappled
             {
-                timer = r
+                timer = zombie.biteCoolDown - r
             });
             _ecb.SetComponentEnabled<Grappled>(sortKey, zombie.target, true);
             
@@ -35,6 +34,7 @@ public static class ZombieBiteState
 
     public static void UpdateState(ref NPC npc, ref Zombie zombie, float dt, ComponentLookup<Infection> infectionLookup)
     {
+        //when the bite timer exceeds the bite cool down, the zombie will activate the infection on the target and add it's infection to the current infection value
         npc.timer += dt;
         if (npc.timer >= zombie.biteCoolDown && zombie.target != Entity.Null)
         {    

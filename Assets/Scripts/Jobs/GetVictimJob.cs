@@ -4,19 +4,18 @@ using Unity.Transforms;
 using Unity.Collections;
 using UnityEngine;
 using Unity.Burst;
+using System;
 
 [BurstCompile]
 [WithAll(typeof(Simulate))]
+[WithAll(typeof(Targeting))]
 public partial struct GetVictimJob : IJobEntity
 {
     [ReadOnly]
     public PhysicsWorldSingleton _physicsWorld;
-    public void Execute(in LocalTransform transform, ref Zombie zombie)
+    public void Execute(in LocalTransform transform, ref Zombie zombie, EnabledRefRW<Targeting> targetingEnabled)
     {
         
-        //TODO:
-        //something to stop this from running for efficiency
-        //if (zombie.target != Entity.Null) return;
         var input = new PointDistanceInput
         {
             Position = transform.Position,
@@ -33,6 +32,7 @@ public partial struct GetVictimJob : IJobEntity
             input, out DistanceHit hit))
         {
             zombie.target = hit.Entity;
+            targetingEnabled.ValueRW = false;
             return;
         }
 

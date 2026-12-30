@@ -9,7 +9,7 @@ using Unity.NetCode;
 [BurstCompile]
 public static class ZombieRoamState
 {
-    public static EZombieState GetNextState(in NPC npc, in LocalTransform transform, in Zombie zombie,in PathRequest pathRequest, in PathResult pathResult)
+    public static EZombieState GetNextState(in LocalTransform transform, in Zombie zombie,in PathRequest pathRequest, in PathResult pathResult)
     {
         if (zombie.target != Entity.Null) return EZombieState.Hunt;
         if (pathResult.Status == PathStatus.NotFound) return EZombieState.Idle;
@@ -18,9 +18,11 @@ public static class ZombieRoamState
         return EZombieState.Roam;
     }
 
-    public static void EnterState(ref NPC npc, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, uint seed,
+    public static void EnterState(int sortKey, in Entity entity, ref NPC npc, ref Zombie zombie, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, uint seed, EntityCommandBuffer.ParallelWriter ecb,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult)
     {
+        zombie.target = Entity.Null;
+        ecb.SetComponentEnabled<Targeting>(sortKey, entity, true);
         Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 8);
         
         float randomX = random.NextFloat(-20f, 20f);
@@ -48,17 +50,8 @@ public static class ZombieRoamState
         npc.targetPosition = new float3(waypoint.x, transform.Position.y, waypoint.y);
         npc.hasTarget = true;
     }
-    /*
-    public static void ExitState(ref NPC npc)
-    {
-        npc.hasTarget = false;
-    }
-    */
 
-    public static void ExitState(
-    ref NPC npc,
-    EnabledRefRW<PathRequest> requestEnabled,
-    ref PathResult pathResult)
+    public static void ExitState(ref NPC npc, EnabledRefRW<PathRequest> requestEnabled, ref PathResult pathResult)
     {
         npc.hasTarget = false;
         requestEnabled.ValueRW = false;
