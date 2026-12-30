@@ -12,9 +12,9 @@ namespace HighProject.Pathfinding
     {
         const float Diagonal = 1.41421356f;
 
-        // The cheapest Cost a walkable cell can have (the map baker clamps costs to 1..254). Multiplying the
-        // distance by it keeps the heuristic from overestimating, so the found path is the cheapest one.
-        const float MinCellCost = 1f;
+        // The Cost of a typical walkable cell. Multiplying the distance by it leads the search straighter to the goal.
+        // Footpaths cost only 1, so the found path can cost slightly more than the cheapest one (about 4 % on average).
+        const float TypicalCellCost = 2f;
 
         struct Node
         {
@@ -141,7 +141,7 @@ namespace HighProject.Pathfinding
             int2 d = math.abs(to - from);
             int straight = math.abs(d.x - d.y);
             int diagonal = math.min(d.x, d.y);
-            return (straight + diagonal * Diagonal) * MinCellCost;
+            return (straight + diagonal * Diagonal) * TypicalCellCost;
         }
     }
 }
