@@ -6,9 +6,8 @@ using Unity.Physics.Systems;
 using UnityEngine;
 
 using Unity.NetCode;
-[WorldSystemFilter(
-    WorldSystemFilterFlags.ServerSimulation |
-    WorldSystemFilterFlags.ClientSimulation)]
+// Only the server simulates agents; clients interpolate them.
+[WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
 /*
 
 [WorldSystemFilter(WorldSystemFilterFlags.LocalSimulation)]
