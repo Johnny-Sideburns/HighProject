@@ -18,16 +18,15 @@ public static class ZombieRoamState
         return EZombieState.Roam;
     }
 
-    public static void EnterState(int sortKey, in Entity entity, ref NPC npc, ref Zombie zombie, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, uint seed, EntityCommandBuffer.ParallelWriter ecb,
+    public static void EnterState(ref NPC npc, ref Zombie zombie, in LocalTransform transform, in GhostInstance ghost, NetworkTick tick, uint seed,
         ref PathRequest pathRequest, EnabledRefRW<PathRequest> pathRequestEnabled, ref PathResult pathResult)
     {
         zombie.target = Entity.Null;
-        ecb.SetComponentEnabled<Targeting>(sortKey, entity, true);
         Random random = DeterministicNetRandom.CreateNetRandom(seed, ghost, tick, 8);
         
         float randomX = random.NextFloat(-20f, 20f);
         float randomZ = random.NextFloat(-20f, 20f);
-  
+        npc.timer = random.NextFloat(0,4);
         // Ask for a path to the goal; the agent waits until it arrives.
         pathRequest.Start = transform.Position.xz;
         pathRequest.Goal = transform.Position.xz + new float2(randomX, randomZ);
@@ -36,10 +35,11 @@ public static class ZombieRoamState
         npc.hasTarget = false;
     }
 
-    public static void UpdateState(ref NPC npc, in LocalTransform transform, ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
+    public static void UpdateState(int sortKey, in Entity entity, ref NPC npc, in LocalTransform transform, float dt, EntityCommandBuffer.ParallelWriter ecb,
+    ref PathResult pathResult, in DynamicBuffer<PathWaypoint> waypoints)
     {
+        npc.timer -= dt;
         if (pathResult.Status != PathStatus.Found) return;
-
         // Walk to the waypoints one after another; MovementJob moves the agent towards npc.targetPosition.
         float2 waypoint = waypoints[pathResult.NextWaypoint].Position;
         if (math.distance(transform.Position.xz, waypoint) < 0.2f && pathResult.NextWaypoint < waypoints.Length - 1)
@@ -49,10 +49,17 @@ public static class ZombieRoamState
         }
         npc.targetPosition = new float3(waypoint.x, transform.Position.y, waypoint.y);
         npc.hasTarget = true;
+
+        if (npc.timer <= 0)
+        {
+            ecb.SetComponentEnabled<Targeting>(sortKey, entity, true);
+        }
     }
 
-    public static void ExitState(ref NPC npc, EnabledRefRW<PathRequest> requestEnabled, ref PathResult pathResult)
+    public static void ExitState(int sortKey, in Entity entity, ref NPC npc, EntityCommandBuffer.ParallelWriter ecb,
+    EnabledRefRW<PathRequest> requestEnabled, ref PathResult pathResult)
     {
+        ecb.SetComponentEnabled<Targeting>(sortKey, entity, true);
         npc.hasTarget = false;
         requestEnabled.ValueRW = false;
         pathResult.Status = PathStatus.None;
