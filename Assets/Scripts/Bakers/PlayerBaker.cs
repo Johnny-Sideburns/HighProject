@@ -1,0 +1,27 @@
+using Unity.Entities;
+using UnityEngine;
+using Unity.Mathematics;
+using Unity.Burst;
+using Unity.Rendering;
+using Unity.NetCode;
+
+[BurstCompile]
+class PlayerBaker : MonoBehaviour
+{
+    [SerializeField] float speed;
+    class Baker : Baker<PlayerBaker>
+    {
+        public override void Bake(PlayerBaker authoring)
+        {
+            Entity entity = GetEntity(TransformUsageFlags.Dynamic);
+            AddComponent(entity, new PlayerInput{});
+        }
+    }
+    
+}
+
+public struct PlayerInput : IInputComponentData
+{
+    public float2 move;
+    public byte sprint;
+}
