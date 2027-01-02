@@ -5,6 +5,7 @@ using Unity.Mathematics;
 public class Settings : MonoBehaviour
 {
     [SerializeField] private GameObject _nPCPrefab;
+    [SerializeField] private GameObject _playerPrefab;
     
     class Baker : Baker<Settings>
     {
@@ -35,6 +36,10 @@ public class Settings : MonoBehaviour
                 npcPrefab = GetEntity(authoring._nPCPrefab, TransformUsageFlags.Dynamic),
                 ZombieCollider = zombieCollider
             });
+            AddComponent(entity, new PlayerSpawner
+            {
+                playerPrefab = GetEntity(authoring._playerPrefab, TransformUsageFlags.Dynamic)
+            });
         }
     }
     
@@ -49,4 +54,9 @@ public struct NPCSpawner : IComponentData
 public struct RandomSeed : IComponentData
 {
     public uint seed;
+}
+
+public struct PlayerSpawner : IComponentData
+{
+    public Entity playerPrefab;
 }

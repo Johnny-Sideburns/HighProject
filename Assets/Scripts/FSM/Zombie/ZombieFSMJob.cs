@@ -48,7 +48,7 @@ public partial struct ZombieFSMJob : IJobEntity
             case EZombieState.Roam:
                 if (!zombieFsm.initiated)
                 {
-                    ZombieRoamState.EnterState(sortKey, in entity, ref npc, ref zombie, in transform, in ghost, _tick, _seed, _ecb,
+                    ZombieRoamState.EnterState(ref npc, ref zombie, in transform, in ghost, _tick, _seed,
                     ref pathRequest, pathRequestEnabled, ref pathResult);
                     zombieFsm.initiated = true;
                     break;
@@ -57,10 +57,11 @@ public partial struct ZombieFSMJob : IJobEntity
                 nextState = ZombieRoamState.GetNextState(in transform, in zombie, in pathRequest, in pathResult);
                 if (nextState == state) 
                 {
-                    ZombieRoamState.UpdateState(ref npc, in transform, ref pathResult, in waypoints);
+                    ZombieRoamState.UpdateState(sortKey, in entity, ref npc, in transform, _dt, _ecb,
+                    ref pathResult, in waypoints);
                     break;
                 }
-                ZombieRoamState.ExitState(ref npc,
+                ZombieRoamState.ExitState(sortKey, in entity, ref npc, _ecb,
                 pathRequestEnabled, ref pathResult
                 );
                 zombieFsm.state = nextState;
