@@ -21,21 +21,7 @@ public partial struct InfectionJob : IJobEntity
         infection.infection += _dt;
         if (infection.infection >= 20)
         {
-            /*
-            _ecb.RemoveComponent<NPCFSM>(sortKey, entity);
-            _ecb.RemoveComponent<Infection>(sortKey, entity);
-            _ecb.AddComponent(sortKey, entity, new ZombieFSM
-            {
-                state = EZombieState.Idle,
-                initiated = false
-            });
-            _ecb.AddComponent(sortKey, entity, new Zombie
-            {
-                hasTarget = false,
-                target = Entity.Null,
-                biteCoolDown = 5f
-            });
-            */
+            
             _ecb.SetComponentEnabled<NPCFSM>(sortKey, entity, false);
             //_ecb.SetComponentEnabled<Infection>(sortKey, entity, false);
             _ecb.SetComponentEnabled<ZombieFSM>(sortKey, entity, true);

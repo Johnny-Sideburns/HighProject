@@ -22,12 +22,14 @@ public partial struct PlayerMovementSystem : ISystem
 
         foreach (var (input, transform) in SystemAPI.Query<RefRO<PlayerInput>, RefRW<LocalTransform>>())
         {
-
+            //moving the player (camera)
             float2 move = math.normalizesafe(input.ValueRO.move);
             if (input.ValueRO.sprint != 0) speed = 180f;
 
             transform.ValueRW.Position += dt * speed * new float3(move.x, 0, move.y);
             transform.ValueRW.Position += new float3(input.ValueRO.dragDelta.x, 0, input.ValueRO.dragDelta.y);
+
         }
+
     }
 }

@@ -4,6 +4,7 @@ using Unity.Mathematics;
 using Unity.NetCode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Physics;
 
 [BurstCompile]
 [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation)]
@@ -14,9 +15,12 @@ public partial class GetPlayerInputSystem : SystemBase
     private InputAction _sprintAction;
     private InputAction _dragAction;
     private InputAction _pointerAction;
-    private Vector2 _lastPointer;
-    private static readonly Plane GroundPlane = new Plane(Vector3.up, Vector3.zero);
+    private static readonly UnityEngine.Plane GroundPlane = new UnityEngine.Plane(Vector3.up, Vector3.zero);
     private Vector3 _lastGroundPoint;
+    private Vector2 _pressPointer;
+    private bool _dragStarted;
+    private Entity _selectedEntity = Entity.Null;
+    private const float DragThreshold = 6f;
 
     protected override void OnCreate()
     {
@@ -40,16 +44,51 @@ public partial class GetPlayerInputSystem : SystemBase
 
         if (_dragAction.WasPressedThisFrame())
         {
+            _pressPointer = pointer;
+            _dragStarted = false;
+
             TryGetGroundPoint(pointer, out _lastGroundPoint);
         }
-        else if (_dragAction.IsPressed() &&
-                TryGetGroundPoint(pointer, out Vector3 currentGroundPoint))
+
+        if (_dragAction.IsPressed())
         {
-            Vector3 displacement = _lastGroundPoint - currentGroundPoint;
+            if (!_dragStarted &&
+                (pointer - _pressPointer).sqrMagnitude >= DragThreshold * DragThreshold)
+            {
+                _dragStarted = true;
+            }
 
-            dragDelta = new Vector2(displacement.x, displacement.z);
+            if (_dragStarted &&
+                TryGetGroundPoint(pointer, out Vector3 currentGroundPoint))
+            {
+                Vector3 displacement = _lastGroundPoint - currentGroundPoint;
 
-            _lastGroundPoint = currentGroundPoint;
+                dragDelta = new Vector2(displacement.x, displacement.z);
+                _lastGroundPoint = currentGroundPoint;
+            }
+        }
+
+        // This was a click, not a drag
+        if (_dragAction.WasReleasedThisFrame() && !_dragStarted)
+        {
+            _selectedEntity = PickEntity(pointer);
+        }
+        int ghostId = 0;
+        uint spawnTick = 0;
+        bool hasTarget = false;
+
+        if (_selectedEntity != Entity.Null &&
+            EntityManager.Exists(_selectedEntity) &&
+            EntityManager.HasComponent<GhostInstance>(_selectedEntity))
+        {
+            var ghost = EntityManager.GetComponentData<GhostInstance>(_selectedEntity);
+
+            if (ghost.spawnTick.IsValid)
+            {
+                ghostId = ghost.ghostId;
+                spawnTick = ghost.spawnTick.TickIndexForValidTick;
+                hasTarget = true;
+            }
         }
 
         //Use cameras direction to dictate direction
@@ -67,16 +106,22 @@ public partial class GetPlayerInputSystem : SystemBase
         Vector3 worldMove = forward * move.y + right * move.x;
         worldMove = Vector3.ClampMagnitude(worldMove, 1f);
 
-        foreach (var input in SystemAPI.Query<RefRW<PlayerInput>>()
-                     .WithAll<GhostOwnerIsLocal>())
+        foreach (var input in SystemAPI.Query<RefRW<PlayerInput>>().WithAll<GhostOwnerIsLocal>())
         {
-            input.ValueRW = new PlayerInput
+            var playerInput = new PlayerInput
             {
                 move = new float2(worldMove.x, worldMove.z),
                 sprint = sprint ? (byte)1 : (byte)0,
-                dragDelta = dragDelta
+                dragDelta = dragDelta,
+                hasTarget = hasTarget,
+                targetGhostId = ghostId,
+                targetSpawnTick = spawnTick,
             };
+            if (hasTarget) playerInput.interact.Set();
+            input.ValueRW = playerInput;
         }
+
+
     
     }
 
@@ -84,7 +129,7 @@ public partial class GetPlayerInputSystem : SystemBase
     
     private bool TryGetGroundPoint(Vector2 screenPoint, out Vector3 point)
     {
-        Ray ray = Camera.main.ScreenPointToRay(screenPoint);
+        UnityEngine.Ray ray = Camera.main.ScreenPointToRay(screenPoint);
 
         if (GroundPlane.Raycast(ray, out float distance))
         {
@@ -94,5 +139,29 @@ public partial class GetPlayerInputSystem : SystemBase
 
         point = default;
         return false;
+    }
+
+    private Entity PickEntity(Vector2 pointer)
+    {
+        if (!SystemAPI.HasSingleton<PhysicsWorldSingleton>())
+            return Entity.Null;
+
+        UnityEngine.Ray ray = Camera.main.ScreenPointToRay(pointer);
+
+        var input = new RaycastInput
+        {
+            Start = new float3(ray.origin.x, ray.origin.y, ray.origin.z), End = new float3(ray.GetPoint(1000f).x, ray.GetPoint(1000f).y, ray.GetPoint(1000f).z),
+
+            Filter = new CollisionFilter
+            {
+                BelongsTo = uint.MaxValue,
+                CollidesWith = PhysicsFilters.NPC,
+                GroupIndex = 0
+            }
+        };
+
+        var physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>();
+
+        return physicsWorld.CollisionWorld.CastRay(input, out Unity.Physics.RaycastHit hit)? hit.Entity : Entity.Null;
     }
 }
