@@ -23,4 +23,5 @@ public struct PlayerInput : IInputComponentData
 {
     public float2 move;
     public byte sprint;
+    public float2 dragDelta;
 }

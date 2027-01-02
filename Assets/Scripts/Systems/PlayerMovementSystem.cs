@@ -3,7 +3,6 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.NetCode;
 using Unity.Transforms;
-using UnityEngine;
 
 [BurstCompile]
 [WorldSystemFilter(
@@ -28,6 +27,7 @@ public partial struct PlayerMovementSystem : ISystem
             if (input.ValueRO.sprint != 0) speed = 180f;
 
             transform.ValueRW.Position += dt * speed * new float3(move.x, 0, move.y);
+            transform.ValueRW.Position += new float3(input.ValueRO.dragDelta.x, 0, input.ValueRO.dragDelta.y);
         }
     }
 }
