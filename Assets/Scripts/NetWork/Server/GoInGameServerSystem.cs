@@ -45,6 +45,13 @@ public partial struct GoInGameServerSystem : ISystem
                     NetworkId = networkId
                 });
 
+                ecb.AddComponent(connection, new GhostConnectionPosition());
+
+                ecb.SetComponent(connection, new CommandTarget
+                {
+                    targetEntity = player
+                });
+
                 ecb.AppendToBuffer(connection, new LinkedEntityGroup
                 {
                     Value = player
