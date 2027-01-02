@@ -1,29 +1,31 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using UnityEngine;
 
 namespace HighProject.Simulation
 {
-    // The contents of simulation.json (Assets/StreamingAssets). Edit the file to change the size of the simulation
-    // without touching code. Fields that are missing from the file keep the values below.
+    // The contents of simulation.json (Assets/StreamingAssets). Edit the file, or use Tools > Simulation Settings, to
+    // change the size of the simulation without touching code. Fields that are missing from the file keep the values below.
     // Plain data: the fields are public because Unity's JSON reader needs that.
     [Serializable]
     public sealed class SimulationConfigData
     {
+        public const string FileName = "simulation.json";
         public const int MaxAgents = 5000000;
         public const float MinSpawnAreaSize = 20f;
         public const float MaxSpawnAreaSize = 100000f;
 
-        // How many agents are created at the start (the scale of the simulation).
+        [Tooltip("How many agents are created at the start (the scale of the simulation).")]
         public int agentCount = 200;
 
-        // How many of them start infected.
+        [Tooltip("How many of them start infected.")]
         public int infectedCount = 1;
 
-        // Same seed, same starting positions.
+        [Tooltip("Same seed, same starting positions.")]
         public int randomSeed = 1234;
 
-        // Side of the square around the map centre where agents spawn, in metres. 0 = the whole map.
+        [Tooltip("Side of the square around the map centre where agents spawn, in metres. 0 = the whole map.")]
         public float spawnAreaSize = 100f;
 
         // Run, Schedule or ScheduleParallel (see JobMode). Text, because Unity's JSON reader stores enums as numbers.

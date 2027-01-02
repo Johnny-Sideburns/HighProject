@@ -11,12 +11,10 @@ namespace HighProject.Simulation
     [UpdateInGroup(typeof(InitializationSystemGroup))]
     public partial class SimulationConfigLoadSystem : SystemBase
     {
-        const string FileName = "simulation.json";
-
         protected override void OnCreate()
         {
             var data = new SimulationConfigData();
-            string path = Path.Combine(Application.streamingAssetsPath, FileName);
+            string path = Path.Combine(Application.streamingAssetsPath, SimulationConfigData.FileName);
 
             if (!File.Exists(path))
             {
@@ -37,7 +35,7 @@ namespace HighProject.Simulation
 
             foreach (string note in data.Sanitize())
             {
-                Debug.LogWarning($"[Simulation] {FileName}: {note}");
+                Debug.LogWarning($"[Simulation] {SimulationConfigData.FileName}: {note}");
             }
 
             EntityManager.CreateSingleton(data.ToComponent());
