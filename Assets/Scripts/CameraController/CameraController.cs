@@ -120,7 +120,19 @@ public class CameraController : MonoBehaviour
     {
         float deltaTime = Time.deltaTime;
 
-        //replaced movement with following the entity position
+        //replaced movement with the player entity position
+        using var players = playerQuery.ToEntityArray(Allocator.Temp);
+
+        if (players.Length == 1)
+        {
+            Entity player = players[0];
+
+            float3 position =
+                entityManager.GetComponentData<LocalTransform>(player).Position;
+
+            targetPosition = new Vector3(position.x, position.y, position.z);
+        }
+
 
         ReadKeyboardInput(deltaTime);
        
@@ -140,7 +152,7 @@ public class CameraController : MonoBehaviour
         }
 
         Vector2 pointer = pointerAction.action.ReadValue<Vector2>();
-
+        /*
         if (dragAction.action.WasPressedThisFrame())
         {
             TryGetGroundPoint(pointer, out dragStartPoint);
@@ -149,6 +161,7 @@ public class CameraController : MonoBehaviour
         {
             targetPosition = transform.position + dragStartPoint - dragCurrentPoint;
         }
+        */
 
         if (rotateDragAction.action.WasPressedThisFrame())
         {
@@ -176,18 +189,7 @@ public class CameraController : MonoBehaviour
         float rotate = rotateAction.action.ReadValue<float>();
         targetRotation *= Quaternion.Euler(0f, rotate * keyRotateSpeed * deltaTime, 0f);
 
-        using var players = playerQuery.ToEntityArray(Allocator.Temp);
-
-        if (players.Length == 1)
-        {
-            Entity player = players[0];
-
-            float3 position =
-                entityManager.GetComponentData<LocalTransform>(player).Position;
-
-            targetPosition = new Vector3(position.x, position.y, position.z);
-        }
-
+        
         // Positive zoom input zooms in.
         targetZoomDistance *= Mathf.Exp(-keyZoomRate * zoomAction.action.ReadValue<float>() * deltaTime);
     }
