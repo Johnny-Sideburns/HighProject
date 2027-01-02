@@ -24,4 +24,9 @@ public struct PlayerInput : IInputComponentData
     public float2 move;
     public byte sprint;
     public float2 dragDelta;
+
+    public bool hasTarget;
+    public int targetGhostId;
+    public uint targetSpawnTick;
+    public InputEvent interact;
 }
