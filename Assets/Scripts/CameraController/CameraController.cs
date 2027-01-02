@@ -1,5 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Entities;
+using Unity.NetCode;
+using Unity.Transforms;
+using Unity.Mathematics;
+using Unity.Collections;
 
 // Based on the tutorial "Building a Camera Controller for a Strategy Game" by Game Dev Guide:
 // https://www.youtube.com/watch?v=rnqF6S7PfFA
@@ -64,6 +69,10 @@ public class CameraController : MonoBehaviour
     Vector3 dragStartPoint;
     Vector2 lastRotatePointer;
 
+    //things to make it work with ecs
+    private EntityManager entityManager;
+    private EntityQuery playerQuery;
+
     void Awake()
     {
         mainCamera = Camera.main;
@@ -98,6 +107,12 @@ public class CameraController : MonoBehaviour
         targetRotation = transform.rotation;
         zoomDistance = Mathf.Clamp(cameraTransform.localPosition.magnitude, minZoomDistance, maxZoomDistance);
         targetZoomDistance = zoomDistance;
+
+        //get the entity from the client world
+        var world = ClientServerBootstrap.ClientWorld;
+        entityManager = world.EntityManager;
+
+        playerQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<GhostOwnerIsLocal>(), ComponentType.ReadOnly<PlayerInput>(),  ComponentType.ReadOnly<LocalTransform>());
     }
 
     // Update is called once per frame
@@ -105,8 +120,24 @@ public class CameraController : MonoBehaviour
     {
         float deltaTime = Time.deltaTime;
 
+        //replaced movement with the player entity position
+        using var players = playerQuery.ToEntityArray(Allocator.Temp);
+
+        if (players.Length == 1)
+        {
+            Entity player = players[0];
+
+            float3 position =
+                entityManager.GetComponentData<LocalTransform>(player).Position;
+
+            targetPosition = new Vector3(position.x, position.y, position.z);
+        }
+
+
         ReadKeyboardInput(deltaTime);
+       
         ReadMouseInput();
+
         ApplySmoothing(deltaTime);
     }
 
@@ -121,7 +152,7 @@ public class CameraController : MonoBehaviour
         }
 
         Vector2 pointer = pointerAction.action.ReadValue<Vector2>();
-
+        /*
         if (dragAction.action.WasPressedThisFrame())
         {
             TryGetGroundPoint(pointer, out dragStartPoint);
@@ -130,6 +161,7 @@ public class CameraController : MonoBehaviour
         {
             targetPosition = transform.position + dragStartPoint - dragCurrentPoint;
         }
+        */
 
         if (rotateDragAction.action.WasPressedThisFrame())
         {
@@ -146,14 +178,18 @@ public class CameraController : MonoBehaviour
     
     void ReadKeyboardInput(float deltaTime)
     {
+         /*
         float speed = sprintAction.action.IsPressed() ? fastPanSpeed : panSpeed;
 
         Vector2 move = moveAction.action.ReadValue<Vector2>();
         targetPosition += (transform.forward * move.y + transform.right * move.x) * (speed * deltaTime);
 
+        */
+
         float rotate = rotateAction.action.ReadValue<float>();
         targetRotation *= Quaternion.Euler(0f, rotate * keyRotateSpeed * deltaTime, 0f);
 
+        
         // Positive zoom input zooms in.
         targetZoomDistance *= Mathf.Exp(-keyZoomRate * zoomAction.action.ReadValue<float>() * deltaTime);
     }

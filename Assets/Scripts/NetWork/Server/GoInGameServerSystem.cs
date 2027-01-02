@@ -2,6 +2,8 @@ using Unity.Burst;
 using Unity.Entities;
 using Unity.Collections;
 using Unity.NetCode;
+using Unity.Mathematics;
+using Unity.Transforms;
 
 [WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
 public partial struct GoInGameServerSystem : ISystem
@@ -10,6 +12,7 @@ public partial struct GoInGameServerSystem : ISystem
     public void OnCreate(ref SystemState state)
     {
         state.RequireForUpdate<RandomSeed>();
+        state.RequireForUpdate<PlayerSpawner>();
     }
 
     [BurstCompile]
@@ -28,6 +31,26 @@ public partial struct GoInGameServerSystem : ISystem
             if (!state.EntityManager.HasComponent<NetworkStreamInGame>(connection))
             {
                 ecb.AddComponent<NetworkStreamInGame>(connection);
+
+                int networkId = state.EntityManager.GetComponentData<NetworkId>(connection).Value;
+
+                Entity player = ecb.Instantiate(SystemAPI.GetSingleton<PlayerSpawner>().playerPrefab);
+
+                //set the starting position
+                ecb.SetComponent(player, LocalTransform.FromPosition(float3.zero));
+                
+                // Associate the Ghost with this client
+                ecb.SetComponent(player, new GhostOwner
+                {
+                    NetworkId = networkId
+                });
+
+                ecb.AppendToBuffer(connection, new LinkedEntityGroup
+                {
+                    Value = player
+                });
+
+
             }
 
             Entity seedRpc = ecb.CreateEntity();
