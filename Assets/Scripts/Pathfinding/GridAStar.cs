@@ -16,6 +16,9 @@ namespace HighProject.Pathfinding
         // Footpaths cost only 1, so the found path can cost slightly more than the cheapest one (about 4 % on average).
         const float TypicalCellCost = 2f;
 
+        // A search gives up after this many cells. It only happens when a near goal needs a long way around.
+        const int MaxVisitedCells = 5000;
+
         struct Node
         {
             // Cheapest known cost from the start.
@@ -24,7 +27,8 @@ namespace HighProject.Pathfinding
             public bool Closed;
         }
 
-        // Fills path with the cells from start to goal (both included). Returns false, with path empty, if there is no path.
+        // Fills path with the cells from start to goal (both included). Returns false, with path empty, if there is no path
+        // or the search gave up.
         public static bool FindPath(ref MapBlob map, int2 start, int2 goal, NativeList<int2> path)
         {
             path.Clear();
@@ -54,6 +58,7 @@ namespace HighProject.Pathfinding
             open.Push(startIndex, Heuristic(start, goal));
 
             bool found = false;
+            int visited = 0;
             while (open.TryPop(out int current))
             {
                 Node node = nodes[current];
@@ -69,6 +74,11 @@ namespace HighProject.Pathfinding
                 if (current == goalIndex)
                 {
                     found = true;
+                    break;
+                }
+
+                if (++visited >= MaxVisitedCells)
+                {
                     break;
                 }
 
