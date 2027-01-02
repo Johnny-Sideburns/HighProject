@@ -12,8 +12,6 @@ public partial class GetPlayerInputSystem : SystemBase
 {
     private InputAction _moveAction;
     private InputAction _sprintAction;
-    private InputAction _rotateAction;
-
     protected override void OnCreate()
     {
         var actions = InputSystem.actions;

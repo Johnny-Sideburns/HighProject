@@ -2,7 +2,6 @@ using Unity.Entities;
 using UnityEngine;
 using Unity.Mathematics;
 using Unity.Burst;
-using Unity.Rendering;
 using Unity.NetCode;
 
 [BurstCompile]
@@ -14,7 +13,7 @@ class PlayerBaker : MonoBehaviour
         public override void Bake(PlayerBaker authoring)
         {
             Entity entity = GetEntity(TransformUsageFlags.Dynamic);
-            AddComponent(entity, new PlayerInput{});
+            AddComponent(entity, new PlayerInput());
         }
     }
     

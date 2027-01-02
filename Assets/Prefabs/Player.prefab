@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3325698349006133281}
   - component: {fileID: 5630646334438877563}
   - component: {fileID: 7920787569577591943}
+  - component: {fileID: -6472155410408705482}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -71,3 +72,16 @@ MonoBehaviour:
   Importance: 100
   MaxSendRate: 0
   prefabId: 72ed1f5a33c9c014386ad8c84adcaa99
+--- !u!114 &-6472155410408705482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 236213583378812346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34dadb48b079e7f4f9fc265c44f7e669, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBaker
+  speed: 0
